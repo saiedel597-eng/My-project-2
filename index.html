@@ -494,3 +494,780 @@
     <div class="actions-row" style="margin-bottom: 10px;">
       <button type="button" class="btn-sm" id="export-csv-btn">تصدير CSV</button>
     </div>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة حجز المواعيد وتجديد المستندات</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --success: #15803d;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.25rem;
+      border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    input, select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #fff;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background-color: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, opacity 0.2s;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-success {
+      background-color: var(--success);
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background-color: #166534;
+    }
+
+    .btn-sm {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      border-radius: 6px;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #b91c1c;
+    }
+
+    .btn-secondary {
+      background: #475569;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #334155;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: #dbeafe;
+      color: var(--primary);
+    }
+
+    .badge.paid {
+      background: #dcfce7;
+      color: var(--success);
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+    }
+
+    .notice {
+      background: #fef9c3;
+      color: #854d0e;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    .progress-wrapper {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 22px;
+      overflow: hidden;
+      margin: 14px 0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: width 0.6s ease;
+    }
+
+    .status-log {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 0;
+      font-size: 0.92rem;
+    }
+
+    .status-log li {
+      padding: 6px 0;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--muted);
+    }
+
+    .status-log li.done {
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 1.25rem;
+      color: var(--primary);
+    }
+
+    .stat-box span {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .search-bar input {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+
+    .search-bar button {
+      width: auto;
+      white-space: nowrap;
+      padding: 10px 14px;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      text-align: right;
+      padding: 10px 8px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .status-select {
+      padding: 6px 8px;
+      font-size: 0.82rem;
+      border-radius: 6px;
+    }
+
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      .search-bar button {
+        flex: 1 1 auto;
+      }
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area {
+        position: absolute;
+        inset: 0;
+        background: #fff;
+        padding: 32px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>بوابة حجز المواعيد وتجديد المستندات</h1>
+      <p>نموذج محاكاة تفاعلي (الحجز + دفع إلكتروني وهمي + متابعة الطلب + سجل وتصدير)</p>
+    </header>
+
+    <section class="card" id="step-booking">
+      <h2>1. بيانات حجز الموعد</h2>
+      <form id="booking-form">
+        <div class="grid">
+          <div class="form-group">
+            <label for="fullName">الاسم بالكامل</label>
+            <input type="text" id="fullName" placeholder="مثال: أحمد محمد علي" required />
+          </div>
+          <div class="form-group">
+            <label for="serviceType">نوع المستند المطلوب</label>
+            <select id="serviceType" required>
+              <option value="تجديد بطاقة رقم قومي" data-fee="150">تجديد بطاقة رقم قومي (150 ج.م)</option>
+              <option value="تجديد جواز سفر" data-fee="900">تجديد جواز سفر (900 ج.م)</option>
+              <option value="تجديد رخصة قيادة" data-fee="350">تجديد رخصة قيادة (350 ج.م)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="appointmentDate">تاريخ الموعد</label>
+            <input type="date" id="appointmentDate" required />
+          </div>
+          <div class="form-group">
+            <label for="appointmentTime">الوقت المفضل</label>
+            <select id="appointmentTime" required>
+              <option value="09:00 صباحاً">09:00 صباحاً</option>
+              <option value="11:30 صباحاً">11:30 صباحاً</option>
+              <option value="02:00 ظهراً">02:00 ظهراً</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit">تأكيد الحجز والانتقال للدفع</button>
+      </form>
+    </section>
+
+    <section class="card hidden" id="step-payment">
+      <h2>2. الدفع الإلكتروني (تجريبي / وهمي)</h2>
+      <div class="notice">
+        بوابة دفع <strong>وهمية</strong> للتجربة فقط — لا تُدخل بيانات بطاقة حقيقية.
+      </div>
+      <div class="summary-box" id="booking-summary"></div>
+      <form id="payment-form">
+        <div class="form-group">
+          <label for="paymentMethod">طريقة الدفع الوهمية</label>
+          <select id="paymentMethod">
+            <option value="card">بطاقة بنكية تجريبية (Visa / Mastercard)</option>
+            <option value="wallet">محفظة إلكترونية تجريبية</option>
+          </select>
+        </div>
+        <div id="card-fields" class="grid">
+          <div class="form-group">
+            <label for="cardNumber">رقم البطاقة (وهمي)</label>
+            <input type="text" id="cardNumber" value="4242 4242 4242 4242" maxlength="19" required />
+          </div>
+          <div class="form-group">
+            <label for="cardExpiry">تاريخ الانتهاء</label>
+            <input type="text" id="cardExpiry" value="12/29" maxlength="5" required />
+          </div>
+        </div>
+        <div id="wallet-fields" class="form-group hidden">
+          <label for="walletPhone">رقم المحفظة (وهمي)</label>
+          <input type="text" id="walletPhone" value="01000000000" maxlength="11" />
+        </div>
+        <button type="submit" class="btn-success" id="pay-btn">إتمام الدفع الوهمي الآن</button>
+      </form>
+    </section>
+
+    <section class="card hidden" id="step-progress">
+      <h2>3. حالة طلب التجديد</h2>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+        <span id="receipt-info"></span>
+        <span class="badge paid" id="payment-badge">تم الدفع (وهمي) ✓</span>
+      </div>
+      <div class="progress-wrapper">
+        <div class="progress-bar" id="progress-bar">0%</div>
+      </div>
+      <p id="status-message" style="font-weight: 600; margin: 6px 0;">جاري التحضير لبدء المعالجة...</p>
+      <ul class="status-log" id="status-log"></ul>
+      <button type="button" id="reset-btn" class="hidden" style="margin-top: 16px;">بدء طلب جديد</button>
+    </section>
+
+    <section class="card" id="history-section">
+      <h2>4. سجل الطلبات السابقة والبحث</h2>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <strong id="stat-count">0</strong>
+          <span>إجمالي الطلبات</span>
+        </div>
+        <div class="stat-box">
+          <strong id="stat-fees">0 ج.م</strong>
+          <span>إجمالي الرسوم (وهمي)</span>
+        </div>
+        <div class="stat-box">
+          <strong id="stat-ready">0</strong>
+          <span>جاهز للاستلام</span>
+        </div>
+      </div>
+
+      <div class="search-bar">
+        <input type="text" id="search-input" placeholder="ابحث برقم الطلب (مثال: REQ-...) أو الاسم..." />
+        <button type="button" class="btn-danger" id="clear-history-btn">مسح السجل</button>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" class="btn-sm" id="export-csv-btn">تصدير CSV</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>رقم الطلب</th>
+              <th>الاسم</th>
+              <th>الخدمة</th>
+              <th>الموعد</th>
+              <th>الرسوم</th>
+              <th>الحالة</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div id="print-area" class="hidden"></div>
+  <div id="toast-container"></div>
+
+  <script>
+    const STORAGE_KEY = 'appointments_history_v1';
+    const STATUS_OPTIONS = ['قيد المراجعة', 'جاهز للاستلام', 'مكتمل'];
+
+    const state = { name: '', service: '', fee: 0, date: '', time: '', refId: '' };
+    const timers = [];
+
+    const bookingForm = document.getElementById('booking-form');
+    const paymentForm = document.getElementById('payment-form');
+    const paymentMethod = document.getElementById('paymentMethod');
+    const cardFields = document.getElementById('card-fields');
+    const walletFields = document.getElementById('wallet-fields');
+    const stepBooking = document.getElementById('step-booking');
+    const stepPayment = document.getElementById('step-payment');
+    const stepProgress = document.getElementById('step-progress');
+    const bookingSummary = document.getElementById('booking-summary');
+    const progressBar = document.getElementById('progress-bar');
+    const statusMessage = document.getElementById('status-message');
+    const statusLog = document.getElementById('status-log');
+    const receiptInfo = document.getElementById('receipt-info');
+    const resetBtn = document.getElementById('reset-btn');
+    const payBtn = document.getElementById('pay-btn');
+    const historyTbody = document.getElementById('history-tbody');
+    const searchInput = document.getElementById('search-input');
+    const clearHistoryBtn = document.getElementById('clear-history-btn');
+    const exportCsvBtn = document.getElementById('export-csv-btn');
+    const toastContainer = document.getElementById('toast-container');
+    const printArea = document.getElementById('print-area');
+
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('appointmentDate').min = today;
+    document.getElementById('appointmentDate').value = today;
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = String(text ?? '');
+      return div.innerHTML;
+    }
+
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      toastContainer.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    function clearRenewalTimers() {
+      while (timers.length) clearTimeout(timers.pop());
+    }
+
+    function loadHistory() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveHistory(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function updateStats(list) {
+      const totalFees = list.reduce((sum, item) => sum + Number(item.fee || 0), 0);
+      const readyCount = list.filter((item) => item.status === 'جاهز للاستلام' || item.status === 'مكتمل').length;
+      document.getElementById('stat-count').textContent = list.length;
+      document.getElementById('stat-fees').textContent = `${totalFees} ج.م`;
+      document.getElementById('stat-ready').textContent = readyCount;
+    }
+
+    function renderHistory(filterText = '') {
+      const all = loadHistory();
+      updateStats(all);
+
+      const query = filterText.trim().toLowerCase();
+      const list = all.filter((item) =>
+        !query ||
+        item.refId.toLowerCase().includes(query) ||
+        item.name.toLowerCase().includes(query) ||
+        item.service.toLowerCase().includes(query)
+      );
+
+      if (!list.length) {
+        historyTbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b;">لا توجد طلبات مطابقة.</td></tr>`;
+        return;
+      }
+
+      historyTbody.innerHTML = list.map((item) => {
+        const options = STATUS_OPTIONS.map(
+          (st) => `<option value="${st}" ${item.status === st ? 'selected' : ''}>${st}</option>`
+        ).join('');
+        return `
+          <tr>
+            <td><strong>${escapeHtml(item.refId)}</strong></td>
+            <td>${escapeHtml(item.name)}</td>
+            <td>${escapeHtml(item.service)}</td>
+            <td>${escapeHtml(item.date)}<br><small>${escapeHtml(item.time)}</small></td>
+            <td>${Number(item.fee)} ج.م</td>
+            <td><select class="status-select" data-status-id="${escapeHtml(item.refId)}">${options}</select></td>
+            <td>
+              <div class="actions-row" style="margin-bottom:0;">
+                <button type="button" class="btn-sm btn-secondary" data-print-id="${escapeHtml(item.refId)}">طباعة</button>
+                <button type="button" class="btn-sm btn-danger" data-delete-id="${escapeHtml(item.refId)}">حذف</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function bookAppointment(event) {
+      event.preventDefault();
+      const serviceSelect = document.getElementById('serviceType');
+      const selectedOption = serviceSelect.options[serviceSelect.selectedIndex];
+
+      state.name = document.getElementById('fullName').value.trim();
+      state.service = serviceSelect.value;
+      state.fee = Number(selectedOption.dataset.fee);
+      state.date = document.getElementById('appointmentDate').value;
+      state.time = document.getElementById('appointmentTime').value;
+      state.refId = 'REQ-' + Math.floor(100000 + Math.random() * 900000);
+
+      bookingSummary.innerHTML = `
+        <strong>رقم الطلب:</strong> ${state.refId}<br>
+        <strong>الاسم:</strong> ${escapeHtml(state.name)}<br>
+        <strong>الخدمة:</strong> ${escapeHtml(state.service)}<br>
+        <strong>الموعد:</strong> ${state.date} الساعة ${state.time}<br>
+        <strong>الرسوم التجريبية:</strong> ${state.fee} ج.م
+      `;
+
+      stepBooking.classList.add('hidden');
+      stepPayment.classList.remove('hidden');
+    }
+
+    function confirmRenewal() {
+      clearRenewalTimers();
+      statusLog.innerHTML = '';
+      resetBtn.classList.add('hidden');
+      progressBar.style.width = '0%';
+      progressBar.textContent = '0%';
+
+      const steps = [
+        { percent: 25, text: 'تم استلام الطلب والتحقق من الدفع الوهمي.', delay: 500 },
+        { percent: 50, text: 'جاري مراجعة البيانات في النظام.', delay: 1800 },
+        { percent: 75, text: 'تمت الموافقة المبدئية وجاري إصدار المستند.', delay: 3200 },
+        { percent: 100, text: 'اكتمل التجديد بنجاح! المستند جاهز للاستلام في الموعد المحدد.', delay: 4600 }
+      ];
+
+      steps.forEach((step) => {
+        const id = setTimeout(() => {
+          progressBar.style.width = step.percent + '%';
+          progressBar.textContent = step.percent + '%';
+          statusMessage.textContent = step.text;
+
+          const li = document.createElement('li');
+          li.className = 'done';
+          li.textContent = `✓ [${step.percent}%] ${step.text}`;
+          statusLog.appendChild(li);
+
+          if (step.percent === 100) {
+            const list = loadHistory().filter((item) => item.refId !== state.refId);
+            list.unshift({ ...state, status: 'مكتمل' });
+            saveHistory(list);
+            renderHistory(searchInput.value);
+            resetBtn.classList.remove('hidden');
+            showToast(`تم حفظ الطلب ${state.refId} في السجل`);
+          }
+        }, step.delay);
+        timers.push(id);
+      });
+    }
+
+    function processMockPayment(event) {
+      event.preventDefault();
+      payBtn.disabled = true;
+      payBtn.textContent = 'جاري تأكيد الدفع الوهمي...';
+
+      setTimeout(() => {
+        stepPayment.classList.add('hidden');
+        stepProgress.classList.remove('hidden');
+        receiptInfo.innerHTML = `<strong>رقم الطلب:</strong> ${state.refId} | <strong>الخدمة:</strong> ${escapeHtml(state.service)}`;
+        confirmRenewal();
+      }, 1200);
+    }
+
+    function printReceipt(refId) {
+      const order = loadHistory().find((item) => item.refId === refId);
+      if (!order) return;
+
+      printArea.innerHTML = `
+        <h2 style="text-align:center; color:#1d4ed8;">إيصال حجز موعد وتجديد مستند</h2>
+        <hr />
+        <p><strong>رقم الطلب:</strong> ${escapeHtml(order.refId)}</p>
+        <p><strong>الاسم:</strong> ${escapeHtml(order.name)}</p>
+        <p><strong>نوع الخدمة:</strong> ${escapeHtml(order.service)}</p>
+        <p><strong>الموعد المحدد:</strong> ${escapeHtml(order.date)} - ${escapeHtml(order.time)}</p>
+        <p><strong>الرسوم (دفع وهمي):</strong> ${order.fee} ج.م</p>
+        <p><strong>الحالة:</strong> ${escapeHtml(order.status)}</p>
+        <hr />
+        <p style="font-size:0.85rem; color:#64748b;">هذا الإيصال صادر من نظام محاكاة تجريبي.</p>
+      `;
+      printArea.classList.remove('hidden');
+      window.print();
+      printArea.classList.add('hidden');
+    }
+
+    paymentMethod.addEventListener('change', () => {
+      const isWallet = paymentMethod.value === 'wallet';
+      cardFields.classList.toggle('hidden', isWallet);
+      walletFields.classList.toggle('hidden', !isWallet);
+    });
+
+    bookingForm.addEventListener('submit', bookAppointment);
+    paymentForm.addEventListener('submit', processMockPayment);
+    searchInput.addEventListener('input', (e) => renderHistory(e.target.value));
+
+    historyTbody.addEventListener('change', (e) => {
+      const select = e.target.closest('[data-status-id]');
+      if (!select) return;
+      const refId = select.dataset.statusId;
+      const list = loadHistory().map((item) => item.refId === refId ? { ...item, status: select.value } : item);
+      saveHistory(list);
+      renderHistory(searchInput.value);
+      showToast(`تم تحديث حالة ${refId} إلى: ${select.value}`);
+    });
+
+    historyTbody.addEventListener('click', (e) => {
+      const printBtn = e.target.closest('[data-print-id]');
+      const deleteBtn = e.target.closest('[data-delete-id]');
+      if (printBtn) printReceipt(printBtn.dataset.printId);
+      if (deleteBtn) {
+        const refId = deleteBtn.dataset.deleteId;
+        if (!confirm(`تأكيد حذف الطلب ${refId}؟`)) return;
+        saveHistory(loadHistory().filter((item) => item.refId !== refId));
+        renderHistory(searchInput.value);
+        showToast(`تم حذف الطلب ${refId}`);
+      }
+    });
+
+    clearHistoryBtn.addEventListener('click', () => {
+      if (!confirm('هل أنت متأكد من مسح سجل الطلبات بالكامل؟')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      renderHistory(searchInput.value);
+      showToast('تم مسح سجل الطلبات');
+    });
+
+    exportCsvBtn.addEventListener('click', () => {
+      const list = loadHistory();
+      if (!list.length) return showToast('لا توجد بيانات للتصدير');
+      const headers = ['رقم الطلب', 'الاسم', 'الخدمة', 'التاريخ', 'الوقت', 'الرسوم', 'الحالة'];
+      const rows = list.map((o) => [o.refId, o.name, o.service, o.date, o.time, o.fee, o.status]);
+      const csv = '\uFEFF' + [headers, ...rows]
+        .map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'appointments-history.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير ملف CSV');
+    });
+
+    resetBtn.addEventListener('click', () => {
+      clearRenewalTimers();
+      bookingForm.reset();
+      document.getElementById('appointmentDate').value = today;
+      payBtn.disabled = false;
+      payBtn.textContent = 'إتمام الدفع الوهمي الآن';
+      stepProgress.classList.add('hidden');
+      stepBooking.classList.remove('hidden');
+    });
+
+    renderHistory();
+  </script>
+</body>
+</html>
