@@ -1,180 +1,445 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>منصة المؤسسة الاستباقية</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#1e3a8a',
-                        secondary: '#0d9488'
-                    }
-                }
-            }
-        }
-    </script>
-    <!-- Google Fonts: Cairo -->
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <style>
-        body { font-family: 'Cairo', sans-serif; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة حجز المواعيد وتجديد المستندات</title>
+  <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --success: #15803d;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 1.8rem;
+      color: var(--primary);
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.25rem;
+      border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 600px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    input, select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background-color: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, opacity 0.2s;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-success {
+      background-color: var(--success);
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background-color: #166534;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: #dbeafe;
+      color: var(--primary);
+    }
+
+    .badge.paid {
+      background: #dcfce7;
+      color: var(--success);
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+    }
+
+    .notice {
+      background: #fef9c3;
+      color: #854d0e;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    /* شريط التقدم */
+    .progress-wrapper {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 22px;
+      overflow: hidden;
+      margin: 14px 0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: width 0.6s ease;
+    }
+
+    .status-log {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 0;
+      font-size: 0.92rem;
+    }
+
+    .status-log li {
+      padding: 6px 0;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--muted);
+    }
+
+    .status-log li.done {
+      color: var(--success);
+      font-weight: 600;
+    }
+  </style>
 </head>
-<body class="bg-gray-100 text-gray-800 antialiased">
+<body>
 
-    <!-- Navbar -->
-    <nav class="bg-white shadow-md sticky top-0 z-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16">
-                <div class="flex items-center">
-                    <span class="text-2xl font-bold text-primary">المؤسسة الاستباقية</span>
-                </div>
-                <div class="flex items-center space-x-4 space-x-reverse">
-                    <button class="text-gray-600 hover:text-primary relative">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
-                        <span class="absolute top-0 right-0 block h-2.5 w-2.5 rounded-full bg-red-500 ring-2 ring-white"></span>
-                    </button>
-                    <div class="flex items-center space-x-3 space-x-reverse border-r pr-4">
-                        <div class="text-left">
-                            <p class="text-sm font-semibold text-gray-900">عبدالله سعيد</p>
-                            <p class="text-xs text-gray-500">مواطن</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
+  <div class="container">
+    <header>
+      <h1>بوابة حجز المواعيد وتجديد المستندات</h1>
+      <p>نموذج محاكاة تفاعلي (الحجز + دفع إلكتروني وهمي + متابعة الطلب)</p>
+    </header>
+
+    <!-- الخطوة 1: حجز الموعد -->
+    <section class="card" id="step-booking">
+      <h2>1. بيانات حجز الموعد</h2>
+      <form id="booking-form">
+        <div class="grid">
+          <div class="form-group">
+            <label for="fullName">الاسم بالكامل</label>
+            <input type="text" id="fullName" placeholder="مثال: أحمد محمد علي" required />
+          </div>
+          <div class="form-group">
+            <label for="serviceType">نوع المستند المطلوب</label>
+            <select id="serviceType" required>
+              <option value="تجديد بطاقة رقم قومي" data-fee="150">تجديد بطاقة رقم قومي (150 ج.م)</option>
+              <option value="تجديد جواز سفر" data-fee="900">تجديد جواز سفر (900 ج.م)</option>
+              <option value="تجديد رخصة قيادة" data-fee="350">تجديد رخصة قيادة (350 ج.م)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="appointmentDate">تاريخ الموعد</label>
+            <input type="date" id="appointmentDate" required />
+          </div>
+          <div class="form-group">
+            <label for="appointmentTime">الوقت المفضل</label>
+            <select id="appointmentTime" required>
+              <option value="09:00 صباحاً">09:00 صباحاً</option>
+              <option value="11:30 صباحاً">11:30 صباحاً</option>
+              <option value="02:00 ظهراً">02:00 ظهراً</option>
+            </select>
+          </div>
         </div>
-    </nav>
+        <button type="submit">تأكيد الحجز والانتقال للدفع</button>
+      </form>
+    </section>
 
-    <!-- Main Content -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+    <!-- الخطوة 2: الدفع الإلكتروني الوهمي -->
+    <section class="card hidden" id="step-payment">
+      <h2>2. الدفع الإلكتروني (تجريبي / وهمي)</h2>
+      <div class="notice">
+        ⚠️ هذه بوابة دفع <strong>وهمية</strong> للتجربة فقط — لا تُدخل بيانات بطاقة حقيقية.
+      </div>
 
-        <!-- Hero Section -->
-        <section class="bg-gradient-to-r from-primary to-blue-900 rounded-3xl p-8 sm:p-12 text-white shadow-xl">
-            <div class="max-w-3xl">
-                <h1 class="text-3xl sm:text-5xl font-bold mb-4 leading-tight">وداعاً للطوابير والانتظار.. مرحباً بالخدمات الاستباقية</h1>
-                <p class="text-lg sm:text-xl text-blue-100 mb-8">منصة ذكية تتابع مواعيد صلاحية وثائقك الرسمية وتنبهك قبل انتهائها بخطوات بسيطة.</p>
-                <div class="flex flex-wrap gap-4">
-                    <a href="#dashboard" class="bg-secondary text-white px-6 py-3 rounded-xl font-semibold shadow-lg hover:bg-teal-700 transition">استعراض الوثائق</a>
-                    <a href="#appointments" class="bg-white/10 text-white border border-white/20 px-6 py-3 rounded-xl font-semibold hover:bg-white/20 transition">حجز المواعيد</a>
-                </div>
-            </div>
-        </section>
+      <div class="summary-box" id="booking-summary"></div>
 
-        <!-- Urgent Alert Banner -->
-        <section id="alert-section" class="bg-amber-50 border-r-4 border-amber-500 p-4 rounded-r-lg shadow">
-            <div class="flex items-center justify-between">
-                <div class="flex items-center">
-                    <svg class="w-6 h-6 text-amber-600 ml-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                    <div>
-                        <p class="text-sm font-semibold text-amber-900">تنبيه عاجل</p>
-                        <p class="text-sm text-amber-700">أوشكت صلاحية الهوية الوطنية على الانتهاء. يتبقى 15 يوماً.</p>
-                    </div>
-                </div>
-                <button onclick="openRenewalModal(' الهوية الوطنية ')" class="text-sm bg-amber-600 text-white px-4 py-2 rounded-lg hover:bg-amber-700 transition font-medium">تجديد الآن</button>
-            </div>
-        </section>
-
-        <!-- Dashboard Section -->
-        <section id="dashboard" class="space-y-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <h2 class="text-2xl font-bold text-gray-900">لوحة التحكم ومتابعة الوثائق</h2>
-                
-                <!-- Filter Tabs -->
-                <div class="flex bg-white rounded-xl p-1 shadow-sm border">
-                    <button onclick="filterDocuments('all')" class="filter-btn px-4 py-2 rounded-lg text-sm font-medium bg-gray-100 text-gray-800">الكل</button>
-                    <button onclick="filterDocuments('expiring')" class="filter-btn px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-gray-900">تقترب من الانتهاء</button>
-                    <button onclick="filterDocuments('valid')" class="filter-btn px-4 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-gray-900">سارية</button>
-                </div>
-            </div>
-
-            <!-- Documents Grid -->
-            <div id="documents-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <!-- Document Cards will be rendered by JS -->
-            </div>
-        </section>
-
-        <!-- Transaction Tracker Section -->
-        <section class="bg-white rounded-2xl p-6 shadow-sm border space-y-6">
-            <div class="flex items-center justify-between">
-                <div>
-                    <h2 class="text-2xl font-bold text-gray-900">تتبع المعاملات</h2>
-                    <p class="text-sm text-gray-500">حالة طلب التجديد الحالي</p>
-                </div>
-            </div>
-
-            <div>
-                <div class="flex justify-between text-xs font-semibold uppercase tracking-wider text-gray-500 mb-2">
-                    <span>1. التحقق</span>
-                    <span>2. الدفع</span>
-                    <span>3. حجز الموعد</span>
-                    <span>4. الإصدار</span>
-                </div>
-                <div class="w-full bg-gray-200 h-3 rounded-full overflow-hidden">
-                    <div id="progress-bar" class="bg-secondary h-full transition-all duration-500" style="width: 50%;"></div>
-                </div>
-            </div>
-
-            <div class="flex justify-end pt-4">
-                <span id="tracker-status" class="bg-teal-50 text-teal-700 px-4 py-2 rounded-xl text-sm font-medium">المرحلة الحالية: الدفع الذكي</span>
-            </div>
-        </section>
-
-        <!-- Appointment Booking Section -->
-        <section id="appointments" class="bg-white rounded-2xl p-6 shadow-sm border space-y-6">
-            <div>
-                <h2 class="text-2xl font-bold text-gray-900">حجز وإدارة المواعيد</h2>
-                <p class="text-sm text-gray-500">اختر الخدمة والوقت المناسب لزيارة المقر</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">نوع الخدمة</label>
-                    <select id="appointment-type" class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-primary focus:border-primary">
-                        <option>استلام وثيقة جديدة</option>
-                        <option>البصمة الحيوية</option>
-                        <option>فحص فني</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">التاريخ</label>
-                    <input id="appointment-date" type="date" class="w-full border-gray-300 rounded-xl px-4 py-3 border focus:ring-primary focus:border-primary">
-                </div>
-                <div class="flex items-end">
-                    <button onclick="bookAppointment()" class="w-full bg-primary text-white py-3 rounded-xl font-semibold hover:bg-blue-900 transition">تأكيد الحجز</button>
-                </div>
-            </div>
-
-            <div class="border-t pt-6 mt-6">
-                <h3 class="text-lg font-semibold mb-4">مواعيدي القادمة</h3>
-                <div id="appointments-list" class="space-y-3">
-                    <p class="text-sm text-gray-500">لا توجد مواعيد قادمة حتى الآن.</p>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- Modal for Renewal -->
-    <div id="renewal-modal" class="fixed inset-0 z-50 bg-black/60 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4">
-            <h3 id="modal-title" class="text-xl font-bold">تجديد الوثيقة</h3>
-            <p id="modal-desc" class="text-sm text-gray-600">سيتم البدء بإجراءات التجديد تلقائياً.</p>
-            <div class="flex justify-end space-x-3 space-x-reverse pt-4 border-t">
-                <button onclick="closeRenewalModal()" class="px-4 py-2 text-gray-600 hover:text-gray-800">إلغاء</button>
-                <button onclick="confirmRenewal()" class="bg-primary text-white px-6 py-2 rounded-xl">تأكيد الطلب</button>
-            </div>
+      <form id="payment-form">
+        <div class="form-group">
+          <label for="paymentMethod">طريقة الدفع الوهمية</label>
+          <select id="paymentMethod">
+            <option value="card">بطاقة بنكية تجريبية (Visa / Mastercard)</option>
+            <option value="wallet">محفظة إلكترونية تجريبية</option>
+          </select>
         </div>
-    </div>
 
-    <!-- Notification Toast -->
-    <div id="toast" class="fixed bottom-5 left-5 bg-gray-900 text-white px-6 py-3 rounded-xl shadow-lg translate-y-20 transition-transform duration-300 hidden">
-    </div>
+        <div id="card-fields" class="grid">
+          <div class="form-group">
+            <label for="cardNumber">رقم البطاقة (وهمي)</label>
+            <input type="text" id="cardNumber" value="4242 4242 4242 4242" maxlength="19" required />
+          </div>
+          <div class="form-group">
+            <label for="cardExpiry">تاريخ الانتهاء</label>
+            <input type="text" id="cardExpiry" value="12/29" maxlength="5" required />
+          </div>
+        </div>
 
-    <script src="app.js"></script>
+        <div id="wallet-fields" class="form-group hidden">
+          <label for="walletPhone">رقم المحفظة (وهمي)</label>
+          <input type="text" id="walletPhone" value="01000000000" maxlength="11" />
+        </div>
+
+        <button type="submit" class="btn-success" id="pay-btn">إتمام الدفع الوهمي الآن</button>
+      </form>
+    </section>
+
+    <!-- الخطوة 3: شريط التقدم ومتابعة التجديد -->
+    <section class="card hidden" id="step-progress">
+      <h2>3. حالة طلب التجديد</h2>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+        <span id="receipt-info"></span>
+        <span class="badge paid" id="payment-badge">تم الدفع (وهمي) ✓</span>
+      </div>
+
+      <div class="progress-wrapper">
+        <div class="progress-bar" id="progress-bar">0%</div>
+      </div>
+
+      <p id="status-message" style="font-weight: 600; margin: 6px 0;">جاري التحضير لبدء المعالجة...</p>
+      <ul class="status-log" id="status-log"></ul>
+
+      <button type="button" id="reset-btn" class="hidden" style="margin-top: 16px;">بدء طلب جديد</button>
+    </section>
+  </div>
+
+  <script>
+    const state = {
+      name: '',
+      service: '',
+      fee: 0,
+      date: '',
+      time: '',
+      refId: ''
+    };
+
+    const bookingForm = document.getElementById('booking-form');
+    const paymentForm = document.getElementById('payment-form');
+    const paymentMethod = document.getElementById('paymentMethod');
+    const cardFields = document.getElementById('card-fields');
+    const walletFields = document.getElementById('wallet-fields');
+    const stepBooking = document.getElementById('step-booking');
+    const stepPayment = document.getElementById('step-payment');
+    const stepProgress = document.getElementById('step-progress');
+    const bookingSummary = document.getElementById('booking-summary');
+    const progressBar = document.getElementById('progress-bar');
+    const statusMessage = document.getElementById('status-message');
+    const statusLog = document.getElementById('status-log');
+    const receiptInfo = document.getElementById('receipt-info');
+    const resetBtn = document.getElementById('reset-btn');
+    const payBtn = document.getElementById('pay-btn');
+
+    // تعيين تاريخ اليوم كحد أدنى
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('appointmentDate').min = today;
+    document.getElementById('appointmentDate').value = today;
+
+    // التبديل بين حقول البطاقة والمحفظة
+    paymentMethod.addEventListener('change', () => {
+      const isWallet = paymentMethod.value === 'wallet';
+      cardFields.classList.toggle('hidden', isWallet);
+      walletFields.classList.toggle('hidden', !isWallet);
+    });
+
+    // دالة حجز الموعد
+    function bookAppointment(event) {
+      event.preventDefault();
+
+      const serviceSelect = document.getElementById('serviceType');
+      const selectedOption = serviceSelect.options[serviceSelect.selectedIndex];
+
+      state.name = document.getElementById('fullName').value.trim();
+      state.service = serviceSelect.value;
+      state.fee = Number(selectedOption.dataset.fee);
+      state.date = document.getElementById('appointmentDate').value;
+      state.time = document.getElementById('appointmentTime').value;
+      state.refId = 'REQ-' + Math.floor(100000 + Math.random() * 900000);
+
+      bookingSummary.innerHTML = `
+        <strong>رقم الطلب:</strong> ${state.refId}<br>
+        <strong>الاسم:</strong> ${escapeHtml(state.name)}<br>
+        <strong>الخدمة:</strong> ${escapeHtml(state.service)}<br>
+        <strong>الموعد:</strong> ${state.date} الساعة ${state.time}<br>
+        <strong>الرسوم التجريبية:</strong> ${state.fee} ج.م
+      `;
+
+      stepBooking.classList.add('hidden');
+      stepPayment.classList.remove('hidden');
+    }
+
+    // دالة الدفع الوهمي ثم بدء تتبع التجديد
+    function processMockPayment(event) {
+      event.preventDefault();
+
+      payBtn.disabled = true;
+      payBtn.textContent = 'جاري تأكيد الدفع الوهمي...';
+
+      setTimeout(() => {
+        stepPayment.classList.add('hidden');
+        stepProgress.classList.remove('hidden');
+        receiptInfo.innerHTML = `<strong>رقم الطلب:</strong> ${state.refId} | <strong>الخدمة:</strong> ${escapeHtml(state.service)}`;
+        confirmRenewal();
+      }, 1200);
+    }
+
+    // دالة محاكاة التقدم التدريجي من 25% إلى 100%
+    function confirmRenewal() {
+      statusLog.innerHTML = '';
+      resetBtn.classList.add('hidden');
+
+      const steps = [
+        { percent: 25, text: 'تم استلام الطلب والتحقق من الدفع الوهمي.', delay: 500 },
+        { percent: 50, text: 'جاري مراجعة البيانات في النظام.', delay: 1800 },
+        { percent: 75, text: 'تمت الموافقة المبدئية وجاري إصدار المستند.', delay: 3200 },
+        { percent: 100, text: 'اكتمل التجديد بنجاح! المستند جاهز للاستلام في الموعد المحدد.', delay: 4600 }
+      ];
+
+      steps.forEach((step) => {
+        setTimeout(() => {
+          progressBar.style.width = step.percent + '%';
+          progressBar.textContent = step.percent + '%';
+          statusMessage.textContent = step.text;
+
+          const li = document.createElement('li');
+          li.className = 'done';
+          li.textContent = `✓ [${step.percent}%] ${step.text}`;
+          statusLog.appendChild(li);
+
+          if (step.percent === 100) {
+            resetBtn.classList.remove('hidden');
+          }
+        }, step.delay);
+      });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    bookingForm.addEventListener('submit', bookAppointment);
+    paymentForm.addEventListener('submit', processMockPayment);
+
+    resetBtn.addEventListener('click', () => {
+      bookingForm.reset();
+      document.getElementById('appointmentDate').value = today;
+      payBtn.disabled = false;
+      payBtn.textContent = 'إتمام الدفع الوهمي الآن';
+      progressBar.style.width = '0%';
+      progressBar.textContent = '0%';
+      stepProgress.classList.add('hidden');
+      stepBooking.classList.remove('hidden');
+    });
+  </script>
 </body>
 </html>
