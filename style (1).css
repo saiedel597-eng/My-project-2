@@ -1,3 +1,279 @@
+const STORAGE_KEY = 'appointments_history_v1';
+const STATUS_OPTIONS = ['قيد المراجعة', 'جاهز للاستلام', 'مكتمل'];
+const state = { name: '', service: '', fee: 0, date: '', time: '', refId: '' };
+const timers = [];
+
+const homeView = document.getElementById('home-view');
+const subNav = document.getElementById('sub-nav');
+const docsSection = document.getElementById('docs-section');
+const stepBooking = document.getElementById('step-booking');
+const stepPayment = document.getElementById('step-payment');
+const stepProgress = document.getElementById('step-progress');
+const historySection = document.getElementById('history-section');
+const serviceSelect = document.getElementById('serviceType');
+
+const bookingForm = document.getElementById('booking-form');
+const paymentForm = document.getElementById('payment-form');
+const paymentMethod = document.getElementById('paymentMethod');
+const cardFields = document.getElementById('card-fields');
+const walletFields = document.getElementById('wallet-fields');
+const bookingSummary = document.getElementById('booking-summary');
+const progressBar = document.getElementById('progress-bar');
+const statusMessage = document.getElementById('status-message');
+const statusLog = document.getElementById('status-log');
+const receiptInfo = document.getElementById('receipt-info');
+const resetBtn = document.getElementById('reset-btn');
+const payBtn = document.getElementById('pay-btn');
+const historyTbody = document.getElementById('history-tbody');
+const searchInput = document.getElementById('search-input');
+const clearHistoryBtn = document.getElementById('clear-history-btn');
+const exportCsvBtn = document.getElementById('export-csv-btn');
+const toastContainer = document.getElementById('toast-container');
+const printArea = document.getElementById('print-area');
+
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('appointmentDate').min = today;
+document.getElementById('appointmentDate').value = today;
+
+function showView(viewId) {
+  homeView.classList.toggle('hidden', viewId === 'home');
+  subNav.classList.toggle('hidden', viewId === 'home');
+  [docsSection, stepBooking, stepPayment, stepProgress, historySection].forEach((el) => el.classList.add('hidden'));
+  const target = document.getElementById(viewId);
+  if (target && viewId !== 'home') target.classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = String(text ?? '');
+  return div.innerHTML;
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  toastContainer.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+function jumpToBooking(serviceName = 'تجديد بطاقة رقم قومي') {
+  serviceSelect.value = serviceName;
+  showView('step-booking');
+  showToast(`تم تحديد: ${serviceName}`);
+}
+
+document.getElementById('home-user').addEventListener('click', () => showView('home'));
+document.getElementById('home-brand').addEventListener('click', () => showView('home'));
+document.getElementById('back-home-btn').addEventListener('click', () => showView('home'));
+document.getElementById('view-docs-btn').addEventListener('click', () => showView('docs-section'));
+document.getElementById('nav-docs').addEventListener('click', () => showView('docs-section'));
+document.getElementById('go-booking-btn').addEventListener('click', () => jumpToBooking());
+document.getElementById('nav-booking').addEventListener('click', () => jumpToBooking());
+document.getElementById('renew-now-btn').addEventListener('click', () => jumpToBooking('تجديد بطاقة رقم قومي'));
+document.getElementById('nav-history').addEventListener('click', () => showView('history-section'));
+document.getElementById('notif-btn').addEventListener('click', () => showToast('تنبيه: الهوية الوطنية تنتهي خلال 15 يوماً'));
+
+docsSection.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-renew-service]');
+  if (btn) jumpToBooking(btn.dataset.renewService);
+});
+
+function clearRenewalTimers() {
+  while (timers.length) clearTimeout(timers.pop());
+}
+
+function loadHistory() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory(list) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+
+function updateStats(list) {
+  const totalFees = list.reduce((s, i) => s + Number(i.fee || 0), 0);
+  const readyCount = list.filter((i) => i.status === 'جاهز للاستلام' || i.status === 'مكتمل').length;
+  document.getElementById('stat-count').textContent = list.length;
+  document.getElementById('nav-count').textContent = list.length;
+  document.getElementById('stat-fees').textContent = `${totalFees} ج.م`;
+  document.getElementById('stat-ready').textContent = readyCount;
+}
+
+function renderHistory(filterText = '') {
+  const all = loadHistory();
+  updateStats(all);
+  const q = filterText.trim().toLowerCase();
+  const list = all.filter(
+    (i) =>
+      !q ||
+      i.refId.toLowerCase().includes(q) ||
+      i.name.toLowerCase().includes(q) ||
+      i.service.toLowerCase().includes(q)
+  );
+
+  if (!list.length) {
+    historyTbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#64748b;">لا توجد طلبات مطابقة.</td></tr>';
+    return;
+  }
+
+  historyTbody.innerHTML = list
+    .map((item) => {
+      const opts = STATUS_OPTIONS.map(
+        (st) => `<option value="${st}" ${item.status === st ? 'selected' : ''}>${st}</option>`
+      ).join('');
+      return `<tr>
+        <td><strong>${escapeHtml(item.refId)}</strong></td>
+        <td>${escapeHtml(item.name)}</td>
+        <td>${escapeHtml(item.service)}</td>
+        <td>${escapeHtml(item.date)}<br><small>${escapeHtml(item.time)}</small></td>
+        <td>${Number(item.fee)} ج.م</td>
+        <td><select class="status-select" data-status-id="${escapeHtml(item.refId)}">${opts}</select></td>
+        <td><div class="actions-row" style="margin-bottom:0;">
+          <button type="button" class="btn-sm btn-secondary" data-print-id="${escapeHtml(item.refId)}">طباعة</button>
+          <button type="button" class="btn-sm btn-danger" data-delete-id="${escapeHtml(item.refId)}">حذف</button>
+        </div></td>
+      </tr>`;
+    })
+    .join('');
+}
+
+function bookAppointment(event) {
+  event.preventDefault();
+  const opt = serviceSelect.options[serviceSelect.selectedIndex];
+  state.name = document.getElementById('fullName').value.trim();
+  state.service = serviceSelect.value;
+  state.fee = Number(opt.dataset.fee);
+  state.date = document.getElementById('appointmentDate').value;
+  state.time = document.getElementById('appointmentTime').value;
+  state.refId = 'REQ-' + Math.floor(100000 + Math.random() * 900000);
+  bookingSummary.innerHTML = `<strong>رقم الطلب:</strong> ${state.refId}<br><strong>الاسم:</strong> ${escapeHtml(state.name)}<br><strong>الخدمة:</strong> ${escapeHtml(state.service)}<br><strong>الموعد:</strong> ${state.date} الساعة ${state.time}<br><strong>الرسوم التجريبية:</strong> ${state.fee} ج.م`;
+  showView('step-payment');
+}
+
+function confirmRenewal() {
+  clearRenewalTimers();
+  statusLog.innerHTML = '';
+  resetBtn.classList.add('hidden');
+  progressBar.style.width = '0%';
+  progressBar.textContent = '0%';
+
+  const steps = [
+    { percent: 25, text: 'تم استلام الطلب والتحقق من الدفع الوهمي.', delay: 500 },
+    { percent: 50, text: 'جاري مراجعة البيانات في النظام.', delay: 1800 },
+    { percent: 75, text: 'تمت الموافقة المبدئية وجاري إصدار المستند.', delay: 3200 },
+    { percent: 100, text: 'اكتمل التجديد بنجاح! المستند جاهز للاستلام في الموعد المحدد.', delay: 4600 }
+  ];
+
+  steps.forEach((step) => {
+    const id = setTimeout(() => {
+      progressBar.style.width = step.percent + '%';
+      progressBar.textContent = step.percent + '%';
+      statusMessage.textContent = step.text;
+      const li = document.createElement('li');
+      li.textContent = `✓ [${step.percent}%] ${step.text}`;
+      statusLog.appendChild(li);
+
+      if (step.percent === 100) {
+        const list = loadHistory().filter((i) => i.refId !== state.refId);
+        list.unshift({ ...state, status: 'مكتمل' });
+        saveHistory(list);
+        renderHistory(searchInput.value);
+        resetBtn.classList.remove('hidden');
+        showToast(`تم حفظ الطلب ${state.refId} في السجل`);
+      }
+    }, step.delay);
+    timers.push(id);
+  });
+}
+
+function processMockPayment(event) {
+  event.preventDefault();
+  payBtn.disabled = true;
+  payBtn.textContent = 'جاري تأكيد الدفع الوهمي...';
+  setTimeout(() => {
+    receiptInfo.innerHTML = `<strong>رقم الطلب:</strong> ${state.refId} | <strong>الخدمة:</strong> ${escapeHtml(state.service)}`;
+    showView('step-progress');
+    confirmRenewal();
+  }, 1200);
+}
+
+function printReceipt(refId) {
+  const order = loadHistory().find((i) => i.refId === refId);
+  if (!order) return;
+  printArea.innerHTML = `<h2 style="text-align:center;color:#1d358a;">إيصال حجز موعد — المؤسسة الاستباقية</h2><hr><p><strong>رقم الطلب:</strong> ${escapeHtml(order.refId)}</p><p><strong>الاسم:</strong> ${escapeHtml(order.name)}</p><p><strong>الخدمة:</strong> ${escapeHtml(order.service)}</p><p><strong>الموعد:</strong> ${escapeHtml(order.date)} - ${escapeHtml(order.time)}</p><p><strong>الرسوم:</strong> ${order.fee} ج.م</p><p><strong>الحالة:</strong> ${escapeHtml(order.status)}</p>`;
+  printArea.classList.remove('hidden');
+  window.print();
+  printArea.classList.add('hidden');
+}
+
+paymentMethod.addEventListener('change', () => {
+  const isWallet = paymentMethod.value === 'wallet';
+  cardFields.classList.toggle('hidden', isWallet);
+  walletFields.classList.toggle('hidden', !isWallet);
+});
+
+bookingForm.addEventListener('submit', bookAppointment);
+paymentForm.addEventListener('submit', processMockPayment);
+searchInput.addEventListener('input', (e) => renderHistory(e.target.value));
+
+historyTbody.addEventListener('change', (e) => {
+  const sel = e.target.closest('[data-status-id]');
+  if (!sel) return;
+  const list = loadHistory().map((i) => (i.refId === sel.dataset.statusId ? { ...i, status: sel.value } : i));
+  saveHistory(list);
+  renderHistory(searchInput.value);
+  showToast(`تم تحديث حالة ${sel.dataset.statusId}`);
+});
+
+historyTbody.addEventListener('click', (e) => {
+  const p = e.target.closest('[data-print-id]');
+  const d = e.target.closest('[data-delete-id]');
+  if (p) printReceipt(p.dataset.printId);
+  if (d && confirm(`تأكيد حذف الطلب ${d.dataset.deleteId}؟`)) {
+    saveHistory(loadHistory().filter((i) => i.refId !== d.dataset.deleteId));
+    renderHistory(searchInput.value);
+    showToast(`تم حذف ${d.dataset.deleteId}`);
+  }
+});
+
+clearHistoryBtn.addEventListener('click', () => {
+  if (!confirm('مسح سجل الطلبات بالكامل؟')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  renderHistory(searchInput.value);
+  showToast('تم مسح السجل');
+});
+
+exportCsvBtn.addEventListener('click', () => {
+  const list = loadHistory();
+  if (!list.length) return showToast('لا توجد بيانات للتصدير');
+  const headers = ['رقم الطلب', 'الاسم', 'الخدمة', 'التاريخ', 'الوقت', 'الرسوم', 'الحالة'];
+  const rows = list.map((o) => [o.refId, o.name, o.service, o.date, o.time, o.fee, o.status]);
+  const csv = '\uFEFF' + [headers, ...rows].map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = 'appointments-history.csv';
+  a.click();
+  showToast('تم تصدير CSV');
+});
+
+resetBtn.addEventListener('click', () => {
+  clearRenewalTimers();
+  bookingForm.reset();
+  document.getElementById('fullName').value = 'عبدالله سعيد';
+  document.getElementById('appointmentDate').value = today;
+  payBtn.disabled = false;
+  payBtn.textContent = 'إتمام الدفع الوهمي الآن';
+  showView('step-booking');
+});
+
+renderHistory();
+
 :root {
   --navy: #1d358a;
   --navy-dark: #152768;
