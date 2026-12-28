@@ -3,6 +3,888 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المؤسسة الاستباقية</title>
+  <style>
+    :root {
+      --navy: #1d358a;
+      --navy-dark: #152768;
+      --teal: #0f8a6e;
+      --teal-hover: #0b6b55;
+      --amber: #d97706;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --success: #15803d;
+      --bg: #eef2f7;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 0 0 36px;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-box {
+      border-left: 1px solid #e2e8f0;
+      padding-left: 12px;
+      line-height: 1.25;
+      cursor: pointer;
+    }
+
+    .user-box strong {
+      display: block;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .user-box span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .notif-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .notif-btn {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 1.15rem;
+      padding: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .notif-dot {
+      position: absolute;
+      top: 8px;
+      right: 9px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #dc2626;
+    }
+
+    .brand-title {
+      text-align: left;
+      font-weight: 800;
+      font-size: 1.2rem;
+      line-height: 1.15;
+      color: var(--navy);
+      cursor: pointer;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 20px auto 0;
+      padding: 0 16px;
+    }
+
+    .hero-card {
+      background: linear-gradient(155deg, #27439e 0%, #172b73 100%);
+      color: #ffffff;
+      border-radius: 24px;
+      padding: 32px 24px;
+      box-shadow: 0 14px 30px rgba(23, 43, 115, 0.22);
+      margin-bottom: 18px;
+    }
+
+    .hero-card h1 {
+      margin: 0 0 14px;
+      font-size: 1.9rem;
+      line-height: 1.3;
+      font-weight: 800;
+    }
+
+    .hero-card p {
+      margin: 0 0 26px;
+      color: rgba(255, 255, 255, 0.92);
+      font-size: 1.02rem;
+      max-width: 560px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .btn-teal {
+      width: auto;
+      min-width: 230px;
+      background: var(--teal);
+      color: #fff;
+      border-radius: 12px;
+      padding: 13px 22px;
+    }
+
+    .btn-teal:hover:not(:disabled) {
+      background: var(--teal-hover);
+    }
+
+    .btn-ghost-light {
+      width: auto;
+      min-width: 230px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 12px;
+      padding: 12px 22px;
+    }
+
+    .btn-ghost-light:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .alert-banner {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-right: 5px solid var(--amber);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .btn-renew {
+      width: auto;
+      flex-shrink: 0;
+      background: var(--amber);
+      color: #fff;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      line-height: 1.2;
+    }
+
+    .btn-renew:hover:not(:disabled) {
+      background: #b45309;
+    }
+
+    .alert-text strong {
+      display: block;
+      color: #92400e;
+      font-size: 0.98rem;
+    }
+
+    .alert-text span {
+      font-size: 0.9rem;
+      color: #78350f;
+    }
+
+    .sub-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.2rem;
+      border-bottom: 2px solid #f1f5f9;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+
+    .doc-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .doc-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+      background: #f8fafc;
+    }
+
+    .doc-item strong { display: block; margin-bottom: 4px; }
+    .doc-item .warn { color: #b45309; font-size: 0.85rem; font-weight: 600; }
+    .doc-item .ok { color: var(--success); font-size: 0.85rem; font-weight: 600; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .grid, .doc-list { grid-template-columns: 1fr; }
+      .hero-actions { align-items: stretch; }
+      .btn-teal, .btn-ghost-light { width: 100%; }
+      .alert-banner { flex-direction: column; align-items: stretch; }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    label { font-weight: 600; font-size: 0.92rem; }
+
+    input, select {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      background: #fff;
+    }
+
+    input:focus, select:focus { border-color: var(--primary); }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background-color: var(--primary);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, opacity 0.2s;
+    }
+
+    button:hover:not(:disabled) { background-color: var(--primary-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-success { background-color: var(--success); }
+    .btn-success:hover:not(:disabled) { background-color: #166534; }
+    .btn-sm { width: auto; padding: 7px 12px; font-size: 0.85rem; border-radius: 8px; }
+    .btn-danger { background: #dc2626; }
+    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+    .btn-secondary { background: #475569; }
+    .btn-secondary:hover:not(:disabled) { background: #334155; }
+    .hidden { display: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: #dcfce7;
+      color: var(--success);
+    }
+
+    .summary-box {
+      background: #f8fafc;
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 16px;
+      font-size: 0.95rem;
+    }
+
+    .notice {
+      background: #fef9c3;
+      color: #854d0e;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+    }
+
+    .progress-wrapper {
+      background: #e2e8f0;
+      border-radius: 999px;
+      height: 22px;
+      overflow: hidden;
+      margin: 14px 0;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: width 0.6s ease;
+    }
+
+    .status-log {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 0;
+      font-size: 0.92rem;
+    }
+
+    .status-log li {
+      padding: 6px 0;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-box strong { display: block; font-size: 1.25rem; color: var(--primary); }
+    .stat-box span { font-size: 0.82rem; color: var(--muted); }
+
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .search-bar input { flex: 1 1 220px; min-width: 0; }
+    .search-bar button { width: auto; white-space: nowrap; padding: 10px 14px; }
+    .actions-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: right; padding: 10px 8px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+    th { background: #f8fafc; font-weight: 600; color: var(--muted); }
+    .status-select { padding: 6px 8px; font-size: 0.82rem; border-radius: 6px; }
+
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: 1fr; }
+      .search-bar button { flex: 1 1 auto; }
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #print-area, #print-area * { visibility: visible; }
+      #print-area { position: absolute; inset: 0; background: #fff; padding: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="user-box" id="home-user" title="العودة للرئيسية">
+        <strong>عبدالله سعيد</strong>
+        <span>مواطن</span>
+      </div>
+      <div class="notif-wrap">
+        <button type="button" class="notif-btn" id="notif-btn" aria-label="الإشعارات">
+          🔔
+          <span class="notif-dot"></span>
+        </button>
+      </div>
+      <div class="brand-title" id="home-brand" title="العودة للرئيسية">المؤسسة<br>الاستباقية</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- الواجهة الافتتاحية المطابقة للصورة -->
+    <div id="home-view">
+      <section class="hero-card">
+        <h1>وداعاً للطوابير والانتظار.. مرحباً بالخدمات الاستباقية</h1>
+        <p>منصة ذكية تتابع مواعيد صلاحية وثائقك الرسمية وتنبهك قبل انتهائها بخطوات بسيطة.</p>
+        <div class="hero-actions">
+          <button type="button" class="btn-teal" id="view-docs-btn">استعراض الوثائق</button>
+          <button type="button" class="btn-ghost-light" id="go-booking-btn">حجز المواعيد</button>
+        </div>
+      </section>
+
+      <div class="alert-banner" id="urgent-alert">
+        <button type="button" class="btn-renew" id="renew-now-btn">تجديد<br>الآن</button>
+        <div class="alert-text">
+          <strong>تنبيه عاجل</strong>
+          <span>⚠️ أوشكت صلاحية الهوية الوطنية على الانتهاء. تبقى 15 يوماً.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- شريط التنقل عند فتح أي قسم فرعي -->
+    <div class="sub-bar hidden" id="sub-nav">
+      <button type="button" class="btn-sm btn-secondary" id="back-home-btn">← العودة للرئيسية</button>
+      <div class="actions-row" style="margin-bottom:0;">
+        <button type="button" class="btn-sm btn-secondary" id="nav-docs">الوثائق</button>
+        <button type="button" class="btn-sm btn-secondary" id="nav-booking">حجز موعد</button>
+        <button type="button" class="btn-sm btn-secondary" id="nav-history">سجل الطلبات (<span id="nav-count">0</span>)</button>
+      </div>
+    </div>
+
+    <!-- الوثائق -->
+    <section class="card hidden" id="docs-section">
+      <h2>وثائقي الرسمية</h2>
+      <div class="doc-list">
+        <div class="doc-item">
+          <strong>الهوية الوطنية</strong>
+          <span class="warn">تنتهي خلال 15 يوماً</span>
+          <button type="button" class="btn-sm" style="margin-top:10px;" data-renew-service="تجديد بطاقة رقم قومي">تجديد</button>
+        </div>
+        <div class="doc-item">
+          <strong>جواز السفر</strong>
+          <span class="ok">ساري حتى 2029</span>
+          <button type="button" class="btn-sm btn-secondary" style="margin-top:10px;" data-renew-service="تجديد جواز سفر">حجز موعد</button>
+        </div>
+        <div class="doc-item">
+          <strong>رخصة القيادة</strong>
+          <span class="ok">سارية حتى 2028</span>
+          <button type="button" class="btn-sm btn-secondary" style="margin-top:10px;" data-renew-service="تجديد رخصة قيادة">حجز موعد</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. حجز الموعد -->
+    <section class="card hidden" id="step-booking">
+      <h2>1. بيانات حجز الموعد</h2>
+      <form id="booking-form">
+        <div class="grid">
+          <div class="form-group">
+            <label for="fullName">الاسم بالكامل</label>
+            <input type="text" id="fullName" value="عبدالله سعيد" required />
+          </div>
+          <div class="form-group">
+            <label for="serviceType">نوع المستند المطلوب</label>
+            <select id="serviceType" required>
+              <option value="تجديد بطاقة رقم قومي" data-fee="150">تجديد بطاقة رقم قومي (150 ج.م)</option>
+              <option value="تجديد جواز سفر" data-fee="900">تجديد جواز سفر (900 ج.م)</option>
+              <option value="تجديد رخصة قيادة" data-fee="350">تجديد رخصة قيادة (350 ج.م)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="appointmentDate">تاريخ الموعد</label>
+            <input type="date" id="appointmentDate" required />
+          </div>
+          <div class="form-group">
+            <label for="appointmentTime">الوقت المفضل</label>
+            <select id="appointmentTime" required>
+              <option value="09:00 صباحاً">09:00 صباحاً</option>
+              <option value="11:30 صباحاً">11:30 صباحاً</option>
+              <option value="02:00 ظهراً">02:00 ظهراً</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit">تأكيد الحجز والانتقال للدفع</button>
+      </form>
+    </section>
+
+    <!-- 2. الدفع الوهمي -->
+    <section class="card hidden" id="step-payment">
+      <h2>2. الدفع الإلكتروني (تجريبي / وهمي)</h2>
+      <div class="notice">بوابة دفع <strong>وهمية</strong> للتجربة فقط — لا تُدخل بيانات بطاقة حقيقية.</div>
+      <div class="summary-box" id="booking-summary"></div>
+      <form id="payment-form">
+        <div class="form-group">
+          <label for="paymentMethod">طريقة الدفع الوهمية</label>
+          <select id="paymentMethod">
+            <option value="card">بطاقة بنكية تجريبية (Visa / Mastercard)</option>
+            <option value="wallet">محفظة إلكترونية تجريبية</option>
+          </select>
+        </div>
+        <div id="card-fields" class="grid">
+          <div class="form-group">
+            <label for="cardNumber">رقم البطاقة (وهمي)</label>
+            <input type="text" id="cardNumber" value="4242 4242 4242 4242" maxlength="19" required />
+          </div>
+          <div class="form-group">
+            <label for="cardExpiry">تاريخ الانتهاء</label>
+            <input type="text" id="cardExpiry" value="12/29" maxlength="5" required />
+          </div>
+        </div>
+        <div id="wallet-fields" class="form-group hidden">
+          <label for="walletPhone">رقم المحفظة (وهمي)</label>
+          <input type="text" id="walletPhone" value="01000000000" maxlength="11" />
+        </div>
+        <button type="submit" class="btn-success" id="pay-btn">إتمام الدفع الوهمي الآن</button>
+      </form>
+    </section>
+
+    <!-- 3. حالة طلب التجديد -->
+    <section class="card hidden" id="step-progress">
+      <h2>3. حالة طلب التجديد</h2>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+        <span id="receipt-info"></span>
+        <span class="badge">تم الدفع (وهمي) ✓</span>
+      </div>
+      <div class="progress-wrapper">
+        <div class="progress-bar" id="progress-bar">0%</div>
+      </div>
+      <p id="status-message" style="font-weight:600; margin:6px 0;">جاري التحضير لبدء المعالجة...</p>
+      <ul class="status-log" id="status-log"></ul>
+      <button type="button" id="reset-btn" class="hidden" style="margin-top:16px;">بدء طلب جديد</button>
+    </section>
+
+    <!-- 4. سجل الطلبات -->
+    <section class="card hidden" id="history-section">
+      <h2>4. سجل الطلبات السابقة والبحث</h2>
+      <div class="stats-grid">
+        <div class="stat-box"><strong id="stat-count">0</strong><span>إجمالي الطلبات</span></div>
+        <div class="stat-box"><strong id="stat-fees">0 ج.م</strong><span>إجمالي الرسوم (وهمي)</span></div>
+        <div class="stat-box"><strong id="stat-ready">0</strong><span>جاهز للاستلام</span></div>
+      </div>
+      <div class="search-bar">
+        <input type="text" id="search-input" placeholder="ابحث برقم الطلب (مثال: REQ-...) أو الاسم..." />
+        <button type="button" class="btn-danger" id="clear-history-btn">مسح السجل</button>
+      </div>
+      <div class="actions-row">
+        <button type="button" class="btn-sm" id="export-csv-btn">تصدير CSV</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>رقم الطلب</th><th>الاسم</th><th>الخدمة</th><th>الموعد</th><th>الرسوم</th><th>الحالة</th><th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="print-area" class="hidden"></div>
+  <div id="toast-container"></div>
+
+  <script>
+    const STORAGE_KEY = 'appointments_history_v1';
+    const STATUS_OPTIONS = ['قيد المراجعة', 'جاهز للاستلام', 'مكتمل'];
+    const state = { name: '', service: '', fee: 0, date: '', time: '', refId: '' };
+    const timers = [];
+
+    const homeView = document.getElementById('home-view');
+    const subNav = document.getElementById('sub-nav');
+    const docsSection = document.getElementById('docs-section');
+    const stepBooking = document.getElementById('step-booking');
+    const stepPayment = document.getElementById('step-payment');
+    const stepProgress = document.getElementById('step-progress');
+    const historySection = document.getElementById('history-section');
+    const serviceSelect = document.getElementById('serviceType');
+
+    const bookingForm = document.getElementById('booking-form');
+    const paymentForm = document.getElementById('payment-form');
+    const paymentMethod = document.getElementById('paymentMethod');
+    const cardFields = document.getElementById('card-fields');
+    const walletFields = document.getElementById('wallet-fields');
+    const bookingSummary = document.getElementById('booking-summary');
+    const progressBar = document.getElementById('progress-bar');
+    const statusMessage = document.getElementById('status-message');
+    const statusLog = document.getElementById('status-log');
+    const receiptInfo = document.getElementById('receipt-info');
+    const resetBtn = document.getElementById('reset-btn');
+    const payBtn = document.getElementById('pay-btn');
+    const historyTbody = document.getElementById('history-tbody');
+    const searchInput = document.getElementById('search-input');
+    const clearHistoryBtn = document.getElementById('clear-history-btn');
+    const exportCsvBtn = document.getElementById('export-csv-btn');
+    const toastContainer = document.getElementById('toast-container');
+    const printArea = document.getElementById('print-area');
+
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('appointmentDate').min = today;
+    document.getElementById('appointmentDate').value = today;
+
+    function showView(viewId) {
+      homeView.classList.toggle('hidden', viewId === 'home');
+      subNav.classList.toggle('hidden', viewId === 'home');
+      [docsSection, stepBooking, stepPayment, stepProgress, historySection].forEach((el) => el.classList.add('hidden'));
+      const target = document.getElementById(viewId);
+      if (target && viewId !== 'home') target.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = String(text ?? '');
+      return div.innerHTML;
+    }
+
+    function showToast(msg) {
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = msg;
+      toastContainer.appendChild(t);
+      setTimeout(() => t.remove(), 3000);
+    }
+
+    function jumpToBooking(serviceName = 'تجديد بطاقة رقم قومي') {
+      serviceSelect.value = serviceName;
+      showView('step-booking');
+      showToast(`تم تحديد: ${serviceName}`);
+    }
+
+    document.getElementById('home-user').addEventListener('click', () => showView('home'));
+    document.getElementById('home-brand').addEventListener('click', () => showView('home'));
+    document.getElementById('back-home-btn').addEventListener('click', () => showView('home'));
+    document.getElementById('view-docs-btn').addEventListener('click', () => showView('docs-section'));
+    document.getElementById('nav-docs').addEventListener('click', () => showView('docs-section'));
+    document.getElementById('go-booking-btn').addEventListener('click', () => jumpToBooking());
+    document.getElementById('nav-booking').addEventListener('click', () => jumpToBooking());
+    document.getElementById('renew-now-btn').addEventListener('click', () => jumpToBooking('تجديد بطاقة رقم قومي'));
+    document.getElementById('nav-history').addEventListener('click', () => showView('history-section'));
+    document.getElementById('notif-btn').addEventListener('click', () => showToast('تنبيه: الهوية الوطنية تنتهي خلال 15 يوماً'));
+
+    docsSection.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-renew-service]');
+      if (btn) jumpToBooking(btn.dataset.renewService);
+    });
+
+    function clearRenewalTimers() {
+      while (timers.length) clearTimeout(timers.pop());
+    }
+
+    function loadHistory() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { return []; }
+    }
+
+    function saveHistory(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function updateStats(list) {
+      const totalFees = list.reduce((s, i) => s + Number(i.fee || 0), 0);
+      const readyCount = list.filter((i) => i.status === 'جاهز للاستلام' || i.status === 'مكتمل').length;
+      document.getElementById('stat-count').textContent = list.length;
+      document.getElementById('nav-count').textContent = list.length;
+      document.getElementById('stat-fees').textContent = `${totalFees} ج.م`;
+      document.getElementById('stat-ready').textContent = readyCount;
+    }
+
+    function renderHistory(filterText = '') {
+      const all = loadHistory();
+      updateStats(all);
+      const q = filterText.trim().toLowerCase();
+      const list = all.filter((i) => !q || i.refId.toLowerCase().includes(q) || i.name.toLowerCase().includes(q) || i.service.toLowerCase().includes(q));
+      if (!list.length) {
+        historyTbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b;">لا توجد طلبات مطابقة.</td></tr>`;
+        return;
+      }
+      historyTbody.innerHTML = list.map((item) => {
+        const opts = STATUS_OPTIONS.map((st) => `<option value="${st}" ${item.status === st ? 'selected' : ''}>${st}</option>`).join('');
+        return `<tr>
+          <td><strong>${escapeHtml(item.refId)}</strong></td>
+          <td>${escapeHtml(item.name)}</td>
+          <td>${escapeHtml(item.service)}</td>
+          <td>${escapeHtml(item.date)}<br><small>${escapeHtml(item.time)}</small></td>
+          <td>${Number(item.fee)} ج.م</td>
+          <td><select class="status-select" data-status-id="${escapeHtml(item.refId)}">${opts}</select></td>
+          <td><div class="actions-row" style="margin-bottom:0;">
+            <button type="button" class="btn-sm btn-secondary" data-print-id="${escapeHtml(item.refId)}">طباعة</button>
+            <button type="button" class="btn-sm btn-danger" data-delete-id="${escapeHtml(item.refId)}">حذف</button>
+          </div></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function bookAppointment(event) {
+      event.preventDefault();
+      const opt = serviceSelect.options[serviceSelect.selectedIndex];
+      state.name = document.getElementById('fullName').value.trim();
+      state.service = serviceSelect.value;
+      state.fee = Number(opt.dataset.fee);
+      state.date = document.getElementById('appointmentDate').value;
+      state.time = document.getElementById('appointmentTime').value;
+      state.refId = 'REQ-' + Math.floor(100000 + Math.random() * 900000);
+      bookingSummary.innerHTML = `<strong>رقم الطلب:</strong> ${state.refId}<br><strong>الاسم:</strong> ${escapeHtml(state.name)}<br><strong>الخدمة:</strong> ${escapeHtml(state.service)}<br><strong>الموعد:</strong> ${state.date} الساعة ${state.time}<br><strong>الرسوم التجريبية:</strong> ${state.fee} ج.م`;
+      showView('step-payment');
+    }
+
+    function confirmRenewal() {
+      clearRenewalTimers();
+      statusLog.innerHTML = '';
+      resetBtn.classList.add('hidden');
+      progressBar.style.width = '0%';
+      progressBar.textContent = '0%';
+      const steps = [
+        { percent: 25, text: 'تم استلام الطلب والتحقق من الدفع الوهمي.', delay: 500 },
+        { percent: 50, text: 'جاري مراجعة البيانات في النظام.', delay: 1800 },
+        { percent: 75, text: 'تمت الموافقة المبدئية وجاري إصدار المستند.', delay: 3200 },
+        { percent: 100, text: 'اكتمل التجديد بنجاح! المستند جاهز للاستلام في الموعد المحدد.', delay: 4600 }
+      ];
+      steps.forEach((step) => {
+        const id = setTimeout(() => {
+          progressBar.style.width = step.percent + '%';
+          progressBar.textContent = step.percent + '%';
+          statusMessage.textContent = step.text;
+          const li = document.createElement('li');
+          li.textContent = `✓ [${step.percent}%] ${step.text}`;
+          statusLog.appendChild(li);
+          if (step.percent === 100) {
+            const list = loadHistory().filter((i) => i.refId !== state.refId);
+            list.unshift({ ...state, status: 'مكتمل' });
+            saveHistory(list);
+            renderHistory(searchInput.value);
+            resetBtn.classList.remove('hidden');
+            showToast(`تم حفظ الطلب ${state.refId} في السجل`);
+          }
+        }, step.delay);
+        timers.push(id);
+      });
+    }
+
+    function processMockPayment(event) {
+      event.preventDefault();
+      payBtn.disabled = true;
+      payBtn.textContent = 'جاري تأكيد الدفع الوهمي...';
+      setTimeout(() => {
+        receiptInfo.innerHTML = `<strong>رقم الطلب:</strong> ${state.refId} | <strong>الخدمة:</strong> ${escapeHtml(state.service)}`;
+        showView('step-progress');
+        confirmRenewal();
+      }, 1200);
+    }
+
+    function printReceipt(refId) {
+      const order = loadHistory().find((i) => i.refId === refId);
+      if (!order) return;
+      printArea.innerHTML = `<h2 style="text-align:center;color:#1d358a;">إيصال حجز موعد — المؤسسة الاستباقية</h2><hr><p><strong>رقم الطلب:</strong> ${escapeHtml(order.refId)}</p><p><strong>الاسم:</strong> ${escapeHtml(order.name)}</p><p><strong>الخدمة:</strong> ${escapeHtml(order.service)}</p><p><strong>الموعد:</strong> ${escapeHtml(order.date)} - ${escapeHtml(order.time)}</p><p><strong>الرسوم:</strong> ${order.fee} ج.م</p><p><strong>الحالة:</strong> ${escapeHtml(order.status)}</p>`;
+      printArea.classList.remove('hidden');
+      window.print();
+      printArea.classList.add('hidden');
+    }
+
+    paymentMethod.addEventListener('change', () => {
+      const isWallet = paymentMethod.value === 'wallet';
+      cardFields.classList.toggle('hidden', isWallet);
+      walletFields.classList.toggle('hidden', !isWallet);
+    });
+
+    bookingForm.addEventListener('submit', bookAppointment);
+    paymentForm.addEventListener('submit', processMockPayment);
+    searchInput.addEventListener('input', (e) => renderHistory(e.target.value));
+
+    historyTbody.addEventListener('change', (e) => {
+      const sel = e.target.closest('[data-status-id]');
+      if (!sel) return;
+      const list = loadHistory().map((i) => i.refId === sel.dataset.statusId ? { ...i, status: sel.value } : i);
+      saveHistory(list);
+      renderHistory(searchInput.value);
+      showToast(`تم تحديث حالة ${sel.dataset.statusId}`);
+    });
+
+    historyTbody.addEventListener('click', (e) => {
+      const p = e.target.closest('[data-print-id]');
+      const d = e.target.closest('[data-delete-id]');
+      if (p) printReceipt(p.dataset.printId);
+      if (d && confirm(`تأكيد حذف الطلب ${d.dataset.deleteId}؟`)) {
+        saveHistory(loadHistory().filter((i) => i.refId !== d.dataset.deleteId));
+        renderHistory(searchInput.value);
+        showToast(`تم حذف ${d.dataset.deleteId}`);
+      }
+    });
+
+    clearHistoryBtn.addEventListener('click', () => {
+      if (!confirm('مسح سجل الطلبات بالكامل؟')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      renderHistory(searchInput.value);
+      showToast('تم مسح السجل');
+    });
+
+    exportCsvBtn.addEventListener('click', () => {
+      const list = loadHistory();
+      if (!list.length) return showToast('لا توجد بيانات للتصدير');
+      const headers = ['رقم الطلب', 'الاسم', 'الخدمة', 'التاريخ', 'الوقت', 'الرسوم', 'الحالة'];
+      const rows = list.map((o) => [o.refId, o.name, o.service, o.date, o.time, o.fee, o.status]);
+      const csv = '\uFEFF' + [headers, ...rows].map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'appointments-history.csv';
+      a.click();
+      showToast('تم تصدير CSV');
+    });
+
+    resetBtn.addEventListener('click', () => {
+      clearRenewalTimers();
+      bookingForm.reset();
+      document.getElementById('fullName').value = 'عبدالله سعيد';
+      document.getElementById('appointmentDate').value = today;
+      payBtn.disabled = false;
+      payBtn.textContent = 'إتمام الدفع الوهمي الآن';
+      showView('step-booking');
+    });
+
+    renderHistory();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>المؤسسة الاستباقية — حجز المواعيد وتجديد المستندات</title>
   <style>
     :root {
