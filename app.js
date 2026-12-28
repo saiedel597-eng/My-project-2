@@ -203,3 +203,120 @@ document.addEventListener('click', (event) => {
 
     // عرض السجل المحفوظ عند فتح الصفحة
     renderHistory();
+    const STATUS_OPTIONS = ['قيد المراجعة', 'جاهز للاستلام', 'مكتمل'];
+    const exportCsvBtn = document.getElementById('export-csv-btn');
+
+    function updateStats(list) {
+      const totalFees = list.reduce((sum, item) => sum + Number(item.fee || 0), 0);
+      const readyCount = list.filter((item) => item.status === 'جاهز للاستلام' || item.status === 'مكتمل').length;
+
+      const elCount = document.getElementById('stat-count');
+      const elFees = document.getElementById('stat-fees');
+      const elReady = document.getElementById('stat-ready');
+      if (elCount) elCount.textContent = list.length;
+      if (elFees) elFees.textContent = `${totalFees} ج.م`;
+      if (elReady) elReady.textContent = readyCount;
+    }
+
+    function updateOrderStatus(refId, newStatus) {
+      const list = loadHistory().map((item) =>
+        item.refId === refId ? { ...item, status: newStatus } : item
+      );
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderHistory(searchInput.value);
+      showToast(`تم تحديث حالة ${refId} إلى: ${newStatus}`);
+    }
+
+    // تحديث عرض الجدول ليشمل تغيير الحالة + الإحصائيات
+    const baseRenderHistory = renderHistory;
+    renderHistory = function (filterText = '') {
+      const all = loadHistory();
+      updateStats(all);
+
+      const query = filterText.trim().toLowerCase();
+      const list = all.filter((item) => {
+        if (!query) return true;
+        return (
+          item.refId.toLowerCase().includes(query) ||
+          item.name.toLowerCase().includes(query) ||
+          item.service.toLowerCase().includes(query)
+        );
+      });
+
+      if (list.length === 0) {
+        historyTbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b;">لا توجد طلبات مطابقة.</td></tr>`;
+        return;
+      }
+
+      historyTbody.innerHTML = list
+        .map((item) => {
+          const optionsHtml = STATUS_OPTIONS.map(
+            (st) => `<option value="${st}" ${item.status === st ? 'selected' : ''}>${st}</option>`
+          ).join('');
+
+          return `
+            <tr>
+              <td><strong>${escapeHtml(item.refId)}</strong></td>
+              <td>${escapeHtml(item.name)}</td>
+              <td>${escapeHtml(item.service)}</td>
+              <td>${escapeHtml(item.date)}<br><small>${escapeHtml(item.time)}</small></td>
+              <td>${item.fee} ج.م</td>
+              <td>
+                <select class="status-select" data-status-id="${escapeHtml(item.refId)}">
+                  ${optionsHtml}
+                </select>
+              </td>
+              <td>
+                <div class="actions-row">
+                  <button type="button" class="btn-sm btn-secondary" data-print-id="${escapeHtml(item.refId)}">طباعة</button>
+                  <button type="button" class="btn-sm btn-danger" data-delete-id="${escapeHtml(item.refId)}">حذف</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    };
+
+    historyTbody.addEventListener('change', (e) => {
+      const select = e.target.closest('[data-status-id]');
+      if (!select) return;
+      updateOrderStatus(select.dataset.statusId, select.value);
+    });
+
+    // تأكيد قبل الحذف الفردي أو مسح السجل
+    historyTbody.addEventListener('click', (e) => {
+      const delBtn = e.target.closest('[data-delete-id]');
+      if (delBtn && !confirm(`تأكيد حذف الطلب ${delBtn.dataset.deleteId}؟`)) {
+        e.stopImmediatePropagation();
+      }
+    }, true);
+
+    clearHistoryBtn.addEventListener('click', (e) => {
+      if (!confirm('هل أنت متأكد من مسح سجل الطلبات بالكامل؟')) {
+        e.stopImmediatePropagation();
+      }
+    }, true);
+
+    // تصدير السجل كملف CSV متوافق مع العربية في Excel
+    exportCsvBtn?.addEventListener('click', () => {
+      const list = loadHistory();
+      if (!list.length) return showToast('لا توجد بيانات للتصدير');
+
+      const headers = ['رقم الطلب', 'الاسم', 'الخدمة', 'التاريخ', 'الوقت', 'الرسوم', 'الحالة'];
+      const rows = list.map((o) => [o.refId, o.name, o.service, o.date, o.time, o.fee, o.status]);
+      const csv = '\uFEFF' + [headers, ...rows]
+        .map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'appointments-history.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير ملف CSV');
+    });
+
+    renderHistory(searchInput.value);
