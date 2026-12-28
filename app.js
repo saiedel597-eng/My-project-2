@@ -1,19 +1,187 @@
-const KEY="university_portal_requests_v2";
-const states=["تم استلام الطلب","قيد المراجعة","مطلوب استكمال بيانات","مكتمل وجاهز"];
-const $=id=>document.getElementById(id);
-function seed(){return [{id:1,ref:"UNI-26000001",name:"أحمد محمد",code:"2026001",service:"بيان درجات",details:"طلب تجريبي لمعاينة النظام",status:"قيد المراجعة",created:new Date().toISOString(),history:[{status:"تم استلام الطلب",note:"تم إنشاء الطلب إلكترونيًا",actor:"أحمد محمد",at:new Date(Date.now()-3600000).toISOString()},{status:"قيد المراجعة",note:"تم تحويل الطلب إلى الموظف المختص",actor:"موظف شؤون الطلاب",at:new Date().toISOString()}]}]}
-function getData(){try{const v=JSON.parse(localStorage.getItem(KEY));return Array.isArray(v)?v:seed()}catch{return seed()}}
-let requests=getData();function save(){localStorage.setItem(KEY,JSON.stringify(requests))}
-function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function toast(s){const t=$("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
-function cls(s){return s==="مكتمل وجاهز"?"good":s==="مطلوب استكمال بيانات"?"warn":""}
-function card(r,employee=false){return `<article class="item"><div><strong>${esc(r.service)} — ${esc(r.name)}</strong><small>المرجع: ${esc(r.ref)} · الرقم الجامعي: ${esc(r.code)} · ${new Date(r.created).toLocaleString("ar-EG")}</small></div><div class="actions"><span class="status ${cls(r.status)}">${esc(r.status)}</span>${employee?`<select id="st-${r.id}">${states.map(s=>`<option ${s===r.status?"selected":""}>${s}</option>`).join("")}</select><button onclick="changeStatus(${r.id})">حفظ التحديث</button>`:""}</div></article>`}
-function render(){ $("studentList").innerHTML=requests.length?requests.map(r=>card(r)).join():'<div class="empty">لا توجد طلبات مسجلة بعد.</div>'; $("employeeList").innerHTML=requests.length?requests.map(r=>card(r,true)).join():'<div class="empty">صندوق الطلبات فارغ.</div>'; $("adminList").innerHTML=requests.length?requests.map(r=>card(r)).join():'<div class="empty">لا توجد معاملات.</div>';const n=requests.length,p=requests.filter(r=>["تم استلام الطلب","قيد المراجعة"].includes(r.status)).length,w=requests.filter(r=>r.status==="مطلوب استكمال بيانات").length,d=requests.filter(r=>r.status==="مكتمل وجاهز").length;$("stats").innerHTML=[["إجمالي الطلبات",n],["قيد الإجراء",p],["تحتاج استكمالًا",w],["مكتملة",d]].map(([a,b])=>`<div class="stat"><small>${a}</small><b>${b}</b></div>`).join("");}
-document.querySelectorAll(".role").forEach(b=>b.onclick=()=>{document.querySelectorAll(".role").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".screen").forEach(x=>x.classList.toggle("active",x.id===b.dataset.role));render()});
-document.querySelectorAll("[data-refresh]").forEach(b=>b.onclick=()=>{requests=getData();render();toast("تم تحديث البيانات")});
-$("newRequest").onsubmit=e=>{e.preventDefault();const f=new FormData(e.target),name=f.get("name").trim(),code=f.get("code").trim(),service=f.get("service");const ref="UNI-"+String(Date.now()).slice(-8);const r={id:Date.now(),ref,name,code,service,details:f.get("details"),status:states[0],created:new Date().toISOString(),history:[{status:states[0],note:"تم إنشاء الطلب إلكترونيًا",actor:name,at:new Date().toISOString()}]};requests.unshift(r);save();render();$("createMsg").textContent="تم إنشاء الطلب بنجاح. الرقم المرجعي: "+ref;$("trackCode").value=ref;e.target.reset();track(ref);toast("تم تسجيل الطلب التجريبي")};
-function track(ref){const r=requests.find(x=>x.ref.toLowerCase()===ref.trim().toLowerCase());if(!r){$("trackResult").textContent="لم يتم العثور على طلب بهذا الرقم المرجعي.";return} $("trackResult").innerHTML=`<strong>${esc(r.service)} — ${esc(r.name)}</strong><p><span class="status ${cls(r.status)}">${esc(r.status)}</span></p><small>الرقم المرجعي: ${esc(r.ref)}</small><div class="history"><b>سجل المتابعة</b>${r.history.map(h=>`<div><b>${esc(h.status)}</b> — ${esc(h.note)}<br>${esc(h.actor)} · ${new Date(h.at).toLocaleString("ar-EG")}</div>`).join("")}</div>`}
-$("track").onclick=()=>track($("trackCode").value);$("trackCode").onkeydown=e=>{if(e.key==="Enter")track(e.target.value)};
-window.changeStatus=(id)=>{const r=requests.find(x=>x.id===id);if(!r)return;const status=$("st-"+id).value;const note=prompt("اكتب ملاحظة للطالب (اختياري):")||"تم تحديث حالة الطلب";r.history.push({status,note,actor:"موظف شؤون الطلاب (تجريبي)",at:new Date().toISOString()});r.status=status;save();render();toast("تم تحديث حالة الطلب")};
-$("reset").onclick=()=>{if(confirm("هل تريد إعادة بيانات النموذج إلى الحالة التجريبية؟")){requests=seed();save();render();$("trackResult").textContent="ستظهر تفاصيل الطلب وسجل المتابعة هنا.";toast("تمت إعادة ضبط البيانات")}};
-if(!localStorage.getItem(KEY)){save()}render();
+// بيانات الوثائق الأولية
+const documentsData = [
+    {
+        id: 1,
+        title: "الهوية الوطنية",
+        status: "expiring",
+        expiryDate: "15-01-2027",
+        category: "هوية",
+        daysLeft: 15
+    },
+    {
+        id: 2,
+        title: "جواز السفر",
+        status: "valid",
+        expiryDate: "12-08-2029",
+        category: "جوازات",
+        daysLeft: 955
+    },
+    {
+        id: 3,
+        title: "رخصة القيادة",
+        status: "expiring",
+        expiryDate: "20-02-2027",
+        category: "مركبات",
+        daysLeft: 20
+    },
+    {
+        id: 4,
+        title: "الفحص الدوري للمركبة",
+        status: "valid",
+        expiryDate: "05-11-2027",
+        category: "مركبات",
+        daysLeft: 310
+    },
+    {
+        id: 5,
+        title: "تصريح الإقامة",
+        status: "valid",
+        expiryDate: "30-06-2028",
+        category: "إقامة",
+        daysLeft: 550
+    }
+];
+
+// دالة عرض البطاقات في لوحة التحكم
+function renderDocuments(filter = 'all') {
+    const grid = document.getElementById('documents-grid');
+    grid.innerHTML = '';
+
+    const filtered = documentsData.filter(doc => {
+        if (filter === 'expiring') return doc.status === 'expiring';
+        if (filter === 'valid') return doc.status === 'valid';
+        return true;
+    });
+
+    filtered.forEach(doc => {
+        const badgeColor = doc.status === 'expiring' 
+            ? 'bg-amber-100 text-amber-800 border-amber-300' 
+            : 'bg-teal-100 text-teal-800 border-teal-300';
+            
+        const card = `
+            <div class="bg-white rounded-2xl p-6 shadow-card border border-gray-100 flex flex-col justify-between space-y-4">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <span class="text-xs font-semibold uppercase tracking-wider text-gray-400">${doc.category}</span>
+                        <h3 class="text-lg font-bold text-gray-900 mt-1">${doc.title}</h3>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-medium border ${badgeColor}">
+                        ${doc.status === 'expiring' ? 'تقترب من الانتهاء' : 'سارية'}
+                    </span>
+                </div>
+                
+                <div class="border-t pt-4 flex justify-between items-center text-sm text-gray-600">
+                    <div>
+                        <p class="text-xs text-gray-400">تاريخ الانتهاء</p>
+                        <p class="font-medium">${doc.expiryDate}</p>
+                    </div>
+                    ${doc.status === 'expiring' ? `
+                        <button onclick="openRenewalModal('${doc.title}')" class="bg-primary text-white px-4 py-2 rounded-xl text-xs font-semibold hover:bg-blue-900 transition">
+                            تجديد
+                        </button>
+                    ` : ''}
+                </div>
+            </div>
+        `;
+        grid.innerHTML += card;
+    });
+}
+
+// دالة تصفية الوثائق
+function filterDocuments(filter) {
+    // تحديث أزرار التصفية
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('bg-gray-100', 'text-gray-800');
+        btn.classList.add('text-gray-600');
+    });
+    event.target.classList.add('bg-gray-100', 'text-gray-800');
+    
+    renderDocuments(filter);
+}
+
+// النافذة المنبثقة للتجديد
+let activeRenewalTarget = '';
+
+function openRenewalModal(docTitle) {
+    activeRenewalTarget = docTitle;
+    document.getElementById('modal-title').innerText = `تجديد: ${docTitle}`;
+    document.getElementById('modal-desc').innerText = `سيتم البدء بإجراءات التجديد لـ ${docTitle} وربطها بحسابك الرقمي.`;
+    document.getElementById('renewal-modal').classList.remove('hidden');
+    document.getElementById('renewal-modal').classList.add('flex');
+}
+
+function closeRenewalModal() {
+    document.getElementById('renewal-modal').classList.add('hidden');
+    document.getElementById('renewal-modal').classList.remove('flex');
+}
+
+// تأكيد التجديد وتحريك شريط التقدم
+function confirmRenewal() {
+    closeRenewalModal();
+    
+    // إشعار تأكيد
+    showToast(`تم بدء طلب تجديد ${activeRenewalTarget} بنجاح.`);
+
+    // محاكاة تحريك شريط التقدم
+    const progressBar = document.getElementById('progress-bar');
+    const trackerStatus = document.getElementById('tracker-status');
+    
+    progressBar.style.width = '75%`;
+    trackerStatus.innerText = 'المرحلة الحالية: حجز الموعد';
+
+    setTimeout(() => {
+        progressBar.style.width = '100%';
+        trackerStatus.innerText = 'المرحلة الحالية: إصدار الوثيقة';
+    }, 2000);
+}
+
+// عرض الإشعارات (Toast)
+function showToast(message) {
+    const toast = document.getElementById('toast');
+    toast.innerText = message;
+    toast.classList.remove('hidden');
+    toast.classList.add('show');
+
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+    }, 4000);
+}
+
+// حجز المواعيد
+function bookAppointment() {
+    const type = document.getElementById('appointment-type').value;
+    const date = document.getElementById('appointment-date').value;
+
+    if (!date) {
+        alert('الرجاء اختيار التاريخ أولاً.');
+        return;
+    }
+
+    const appointmentsList = document.getElementById('appointments-list');
+    
+    // إذا كانت هذه أول إضافة، احذف نص "لا توجد مواعيد"
+    if (appointmentsList.querySelector('p')) {
+        appointmentsList.innerHTML = '';
+    }
+
+    const appItem = `
+        <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 flex justify-between items-center">
+            <div>
+                <p class="font-bold text-gray-900">${type}</p>
+                <p class="text-xs text-gray-500 mt-1">الموعد: ${date}</p>
+            </div>
+            <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-semibold">
+                مؤكد
+            </span>
+        </div>
+    `;
+
+    appointmentsList.innerHTML += appItem;
+    showToast('تم حجز الموعد بنجاح.');
+}
+
+// تشغيل الوظائف عند تحميل الصفحة
+document.addEventListener('DOMContentLoaded', () => {
+    renderDocuments();
+});
