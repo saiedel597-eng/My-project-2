@@ -443,3 +443,36 @@
   </script>
 </body>
 </html>
+    <!-- الجزء الثاني: سجل الطلبات والبحث -->
+    <section class="card" id="history-section">
+      <h2>4. سجل الطلبات السابقة والبحث</h2>
+      <div class="search-bar">
+        <input type="text" id="search-input" placeholder="ابحث برقم الطلب (مثال: REQ-...) أو الاسم..." />
+        <button type="button" class="btn-sm btn-secondary" id="clear-history-btn">مسح السجل</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>رقم الطلب</th>
+              <th>الاسم</th>
+              <th>الخدمة</th>
+              <th>الموعد</th>
+              <th>الرسوم</th>
+              <th>الحالة</th>
+              <th>إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody">
+            <tr><td colspan="7" style="text-align:center; color:#64748b;">لا توجد طلبات مسجلة بعد.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- منطقة مخفية للطباعة فقط -->
+    <div id="print-area" class="hidden"></div>
+
+    <!-- حاوية الإشعارات -->
+    <div id="toast-container"></div>
+
