@@ -2,540 +2,164 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>المؤسسة الاستباقية | الخدمات الذكية</title>
-
-<style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{font-family:Tahoma,Arial,sans-serif;background:#f3f6fb;color:#17243b;line-height:1.8}
-button,input,select,textarea{font:inherit}
-button{cursor:pointer}
-header{background:white;padding:15px 5%;display:flex;justify-content:space-between;align-items:center;box-shadow:0 2px 12px #0000000b;position:sticky;top:0;z-index:5}
-.logo{font-size:23px;font-weight:bold;color:#203e82}
-.logo span{display:block;font-size:11px;color:#8994a7;font-weight:normal}
-.header-user{display:flex;align-items:center;gap:12px;font-size:13px}
-.avatar{background:#203e82;color:white;width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
-.layout{display:flex;min-height:calc(100vh - 75px)}
-aside{width:240px;background:#fff;padding:22px 14px;border-left:1px solid #edf0f5}
-.nav-title{font-size:11px;color:#9aa3b2;margin:12px 10px}
-.nav{width:100%;border:0;background:transparent;text-align:right;padding:12px;border-radius:9px;color:#58647a;margin-bottom:5px;font-size:13px}
-.nav:hover,.nav.active{background:#eaf0ff;color:#2148a0;font-weight:bold}
-main{flex:1;padding:30px;max-width:1500px;margin:auto;width:100%}
-.page{display:none}
-.page.active{display:block}
-h1{font-size:25px;margin-bottom:8px}
-h2{font-size:19px}
-.muted{color:#8290a5;font-size:13px}
-.hero{background:linear-gradient(120deg,#193678,#3159a5);border-radius:24px;padding:35px;color:white;display:flex;justify-content:space-between;align-items:center;gap:20px;margin:20px 0 28px;overflow:hidden}
-.hero h1{font-size:35px;line-height:1.5}
-.hero p{color:#dce6ff;max-width:550px;margin:12px 0 20px}
-.hero-art{font-size:90px;opacity:.9}
-.btn{border:0;border-radius:9px;padding:11px 18px;font-weight:bold;font-size:13px}
-.primary{background:#168f89;color:white}
-.secondary{background:#eaf0ff;color:#23448b}
-.white{background:white;color:#203e82}
-.outline{background:transparent;border:1px solid #d8e0ef;color:#244586}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:20px 0}
-.stat,.panel,.service,.document{background:white;border:1px solid #edf0f5;border-radius:15px;padding:20px}
-.stat small{color:#8792a5;font-size:12px}
-.stat strong{display:block;font-size:27px;color:#203e82}
-.stat-icon{font-size:23px;margin-bottom:8px}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin:18px 0}
-.panel h2{margin-bottom:15px}
-.alert{padding:15px;border-radius:10px;background:#fff7e6;border-right:4px solid #e99c23;color:#83561a;margin-bottom:12px;font-size:13px}
-.alert.green{background:#e9f8f0;border-color:#1caa71;color:#19784e}
-.service-grid,.document-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:20px}
-.service h3,.document h3{font-size:16px;margin:10px 0}
-.service p,.document p{font-size:12px;color:#8590a1;margin-bottom:10px}
-.service .price{font-weight:bold;color:#168f89;margin:12px 0}
-table{width:100%;border-collapse:collapse;min-width:650px}
-th,td{text-align:right;padding:13px 10px;border-bottom:1px solid #edf0f5;font-size:12px}
-th{color:#8994a6;background:#fafbfe}
-.table-wrap{overflow-x:auto}
-.status{padding:5px 10px;border-radius:20px;font-size:11px;background:#fff4dd;color:#a36a10}
-.status.done{background:#e4f7ec;color:#198354}
-.status.review{background:#eaf0ff;color:#3157a0}
-.progress{height:8px;background:#edf0f5;border-radius:10px;overflow:hidden;margin:8px 0}
-.progress span{display:block;height:100%;background:#168f89;border-radius:10px}
-.field{margin-bottom:14px}
-.field label{display:block;font-size:12px;font-weight:bold;margin-bottom:6px}
-.field input,.field select,.field textarea{width:100%;border:1px solid #dce2eb;padding:11px;border-radius:8px;background:white;outline:none;font-size:13px}
-.field input:focus,.field select:focus{border-color:#3159a5}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.payment-option{display:flex;gap:12px;align-items:center;border:1px solid #dce2eb;padding:15px;border-radius:10px;margin:10px 0;cursor:pointer}
-.payment-option:has(input:checked){border-color:#168f89;background:#effbf8}
-.payment-option small{display:block;color:#8994a6;font-size:11px}
-.modal-bg{display:none;position:fixed;inset:0;background:#0b183b99;z-index:20;align-items:center;justify-content:center;padding:15px}
-.modal-bg.show{display:flex}
-.modal{background:white;border-radius:17px;padding:25px;width:100%;max-width:650px;max-height:90vh;overflow:auto}
-.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
-.close{border:0;background:#f1f3f8;width:35px;height:35px;border-radius:50%;font-size:22px}
-.footer{text-align:center;color:#929bad;font-size:11px;padding:30px}
-#toast{position:fixed;bottom:20px;left:20px;background:#203e82;color:white;padding:13px 20px;border-radius:10px;display:none;z-index:50;font-size:13px}
-#toast.show{display:block}
-.login-screen{position:fixed;inset:0;background:#edf2fa;z-index:30;display:none;align-items:center;justify-content:center;padding:20px}
-.login-screen.show{display:flex}
-.login-box{background:white;width:100%;max-width:400px;padding:30px;border-radius:20px;text-align:center;box-shadow:0 10px 40px #00000012}
-.login-box h2{color:#203e82;margin:15px}
-@media(max-width:900px){
-aside{width:190px}
-.stats{grid-template-columns:repeat(2,1fr)}
-.service-grid,.document-grid{grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:650px){
-header{padding:12px 15px}
-.layout{display:block}
-aside{width:100%;display:flex;overflow-x:auto;padding:8px;position:sticky;top:68px;z-index:4}
-.nav-title{display:none}
-.nav{white-space:nowrap;width:auto;padding:8px 12px}
-main{padding:15px}
-.hero{padding:23px;min-height:280px}
-.hero h1{font-size:25px}
-.hero-art{font-size:55px}
-.stats{gap:9px}
-.stat{padding:13px}
-.stat strong{font-size:22px}
-.grid{grid-template-columns:1fr}
-.service-grid,.document-grid{grid-template-columns:1fr}
-.form-grid{grid-template-columns:1fr}
-h1{font-size:22px}
-}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="هويتي الرقمية - المنصة الوطنية الموحدة">
+    <title>هويتي الرقمية</title>
+    <link rel="stylesheet" href="assets/css/app.css">
 </head>
+<body data-page="home">
 
-<body>
+    <div id="site-nav"></div>
 
-<header>
- <div class="logo">المؤسسة الاستباقية<span>منصة الخدمات الرقمية الذكية</span></div>
- <div class="header-user">
-  <button class="btn outline" onclick="showLogin()">دخول</button>
- </div>
-</header>
+    <main id="app"></main>
 
-<div class="layout">
+    <div id="site-footer"></div>
 
-<aside>
- <div class="nav-title">القائمة الرئيسية</div>
- <button class="nav active" onclick="go('home',this)">⌂ الرئيسية</button>
- <button class="nav" onclick="go('services',this)">▤ الخدمات</button>
- <button class="nav" onclick="go('documents',this)">▣ وثائقي</button>
- <button class="nav" onclick="go('requests',this)">◷ طلباتي</button>
- <button class="nav" onclick="go('notifications',this)">♧ التنبيهات</button>
- <div class="nav-title">لوحات التحكم</div>
- <button class="nav" onclick="go('employee',this)">♙ واجهة الموظف</button>
- <button class="nav" onclick="go('admin',this)">▦ واجهة الإدارة</button>
-</aside>
+    <script src="assets/js/app.js"></script>
+</body>
+</html>
 
-<main>
 
-<!-- الرئيسية -->
-<section id="home" class="page active">
- <p class="muted">منصة الخدمات الرقمية الذكية</p>
- <h1>أهلاً بك،  👋</h1>
+<!-- login.html -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسجيل الدخول | هويتي الرقمية</title>
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="login">
+<div id="site-nav"></div>
+<main id="app"></main>
+<div id="site-footer"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
 
- <div class="hero">
-  <div>
-   <small>خدمات حكومية أكثر ذكاءً</small>
-   <h1>وداعاً للطوابير<br>والانتظار.. مرحباً<br>بالخدمات الاستباقية</h1>
-   <p>منصة ذكية تتابع مواعيد صلاحية وثائقك وتنبهك قبل انتهائها بخطوات بسيطة.</p>
-   <button class="btn primary" onclick="go('documents')">استعراض الوثائق</button>
-   <button class="btn white" onclick="go('services')">حجز الخدمات</button>
-  </div>
-  <div class="hero-art">✧<br>▣</div>
- </div>
 
- <h2>ملخص حسابك</h2>
- <div class="stats">
-  <div class="stat"><div class="stat-icon">▣</div><small>الوثائق المسجلة</small><strong id="docCount">4</strong></div>
-  <div class="stat"><div class="stat-icon">◷</div><small>تنبيهات الصلاحية</small><strong id="alertCount">2</strong></div>
-  <div class="stat"><div class="stat-icon">✓</div><small>الطلبات المكتملة</small><strong id="doneCount">2</strong></div>
-  <div class="stat"><div class="stat-icon">▤</div><small>الطلبات الحالية</small><strong id="requestCount">3</strong></div>
- </div>
+<!-- register.html -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إنشاء حساب | هويتي الرقمية</title>
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="register">
+<div id="site-nav"></div>
+<main id="app"></main>
+<div id="site-footer"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
 
- <div class="grid">
-  <div class="panel">
-   <h2>تنبيهات استباقية</h2>
-   <div id="homeAlerts"></div>
-   <button class="btn secondary" onclick="go('notifications')">كل التنبيهات</button>
-  </div>
-  <div class="panel">
-   <h2>الخدمات السريعة</h2>
-   <div id="quickServices"></div>
-  </div>
- </div>
 
- <div class="panel">
-  <h2>آخر الطلبات</h2>
-  <div class="table-wrap" id="homeTable"></div>
- </div>
-</section>
+<!-- dashboard.html -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة التحكم | هويتي الرقمية</title>
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="dashboard">
+<div id="site-nav"></div>
+<main id="app"></main>
+<div id="site-footer"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
 
-<!-- الخدمات -->
-<section id="services" class="page">
- <h1>الخدمات الرقمية</h1>
- <p class="muted">اختر الخدمة التي تحتاج إليها وابدأ تقديم طلبك.</p>
- <div class="alert">هذه منصة تجريبية مستقلة وليست جهة حكومية رسمية.</div>
- <div class="service-grid" id="serviceList"></div>
-</section>
 
-<!-- الوثائق -->
-<section id="documents" class="page">
- <h1>وثائقي ومستنداتي</h1>
- <p class="muted">تابع صلاحية وثائقك ومواعيد التجديد.</p>
- <div class="document-grid" id="documentList"></div>
- <button class="btn primary" onclick="addDocument()">＋ إضافة وثيقة تجريبية</button>
-</section>
+<!-- citizen.html -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ملفي الرقمي | هويتي الرقمية</title>
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="citizen">
+<div id="site-nav"></div>
+<main id="app"></main>
+<div id="site-footer"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
 
-<!-- الطلبات -->
-<section id="requests" class="page">
- <h1>سجل الطلبات</h1>
- <p class="muted">تابع جميع طلباتك السابقة والحالية.</p>
- <div class="panel" style="margin-top:20px">
-  <div class="table-wrap" id="requestsTable"></div>
- </div>
-</section>
 
-<!-- التنبيهات -->
-<section id="notifications" class="page">
- <h1>مركز التنبيهات</h1>
- <p class="muted">تابع التنبيهات المتعلقة بوثائقك وطلباتك.</p>
- <div class="panel" id="notificationList" style="margin-top:20px"></div>
-</section>
+<!-- verify.html -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>التحقق البيومتري</title>
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="verify">
+<div id="site-nav"></div>
+<main id="app"></main>
+<div id="site-footer"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
 
-<!-- الموظف -->
-<section id="employee" class="page">
- <h1>واجهة الموظف</h1>
- <p class="muted">إدارة طلبات المواطنين ومراجعتها.</p>
- <div class="alert">واجهة موظف تجريبية، والتحديثات تظهر مباشرة في بيانات العرض المحلية.</div>
- <div class="panel">
-  <div class="table-wrap" id="employeeTable"></div>
- </div>
-</section>
 
-<!-- الإدارة -->
-<section id="admin" class="page">
- <h1>لوحة الإدارة</h1>
- <p class="muted">إدارة ومتابعة مؤشرات المنصة.</p>
- <div class="stats">
-  <div class="stat"><small>إجمالي الطلبات</small><strong id="adminRequests">3</strong></div>
-  <div class="stat"><small>الخدمات المتاحة</small><strong>6</strong></div>
-  <div class="stat"><small>نسبة الإنجاز الافتراضية</small><strong>94%</strong></div>
-  <div class="stat"><small>المواطنون التجريبيون</small><strong>1284</strong></div>
- </div>
- <div class="panel">
-  <h2>إدارة بيانات التجربة</h2>
-  <p class="muted">يمكنك تنزيل بيانات الطلبات والوثائق كملف JSON.</p>
-  <button class="btn primary" onclick="exportData()">تصدير البيانات</button>
-  <button class="btn outline" onclick="resetData()">إعادة ضبط البيانات</button>
- </div>
-</section>
+<!-- services.html -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الخدمات الحكومية</title>
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="services">
+<div id="site-nav"></div>
+<main id="app"></main>
+<div id="site-footer"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
 
-<div class="footer">© 2026 المؤسسة الاستباقية - نموذج تجريبي تعليمي</div>
 
-</main>
-</div>
+<!-- audit.html -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سجل العمليات</title>
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="audit">
+<div id="site-nav"></div>
+<main id="app"></main>
+<div id="site-footer"></div>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
 
-<!-- نافذة الطلب -->
-<div class="modal-bg" id="modalBg">
- <div class="modal" id="modalContent"></div>
-</div>
 
-<!-- تسجيل الدخول -->
-<div class="login-screen" id="loginScreen">
- <div class="login-box">
-  <div class="logo">المؤسسة الاستباقية</div>
-  <h2>تسجيل الدخول</h2>
-  <p class="muted">دخول تجريبي للمنصة</p>
-  <div class="field" style="margin-top:20px">
-   <label>البريد الإلكتروني</label>
-   <input id="loginEmail" type="email" placeholder="demo@example.com">
-  </div>
-  <div class="field">
-   <label>كلمة المرور</label>
-   <input id="loginPassword" type="password" placeholder="كلمة المرور">
-  </div>
-  <button class="btn primary" style="width:100%" onclick="login()">تسجيل الدخول</button>
-  <button class="btn outline" style="width:100%;margin-top:10px" onclick="hideLogin()">إغلاق</button>
- </div>
-</div>
-
-<div id="toast"></div>
-
-<script>
-const services=[
- {id:1,name:'تجديد بطاقة الرقم القومي',price:180,days:5,icon:'▣'},
- {id:2,name:'تجديد رخصة القيادة',price:250,days:4,icon:'▤'},
- {id:3,name:'تجديد جواز السفر',price:500,days:7,icon:'▧'},
- {id:4,name:'تجديد رخصة السيارة',price:350,days:3,icon:'▥'},
- {id:5,name:'استخراج شهادة ميلاد',price:60,days:2,icon:'▤'},
- {id:6,name:'تحديث بيانات العنوان',price:40,days:2,icon:'⌖'}
-];
-
-const defaultDocs=[
- {id:1,name:'بطاقة الرقم القومي',number:'29801011234567',expiry:'2027-01-13'},
- {id:2,name:'رخصة القيادة',number:'DL-458721',expiry:'2027-02-18'},
- {id:3,name:'جواز السفر',number:'A2894517',expiry:'2027-08-22'},
- {id:4,name:'رخصة السيارة',number:'م س ن 4821',expiry:'2027-01-28'}
-];
-
-const defaultRequests=[
- {id:'REQ-225739',name:'تجديد بطاقة الرقم القومي',date:'2026-12-20',status:'مكتمل',progress:100,payment:'فيزا تجريبية',price:180},
- {id:'REQ-225741',name:'تجديد رخصة القيادة',date:'2026-12-26',status:'قيد المراجعة',progress:50,payment:'نقدي',price:250},
- {id:'REQ-225702',name:'تجديد جواز السفر',date:'2026-12-12',status:'مكتمل',progress:100,payment:'نقدي',price:500}
-];
-
-function load(key,fallback){
- try{return JSON.parse(localStorage.getItem('demo_'+key))??fallback}
- catch{return fallback}
-}
-let docs=load('docs',defaultDocs);
-let requests=load('requests',defaultRequests);
-let notices=load('notices',[
- {id:1,title:'تنبيه صلاحية البطاقة',body:'اقترب موعد انتهاء بطاقة الرقم القومي.'},
- {id:2,title:'تذكير استباقي',body:'يرجى مراجعة موعد تجديد رخصة السيارة.'}
-]);
-let selectedService=null;
-let formData={};
-
-function save(){
- localStorage.setItem('demo_docs',JSON.stringify(docs));
- localStorage.setItem('demo_requests',JSON.stringify(requests));
- localStorage.setItem('demo_notices',JSON.stringify(notices));
-}
-
-function money(n){return n.toLocaleString('ar-EG')+' جنيه'}
-function dateFormat(d){return new Date(d).toLocaleDateString('ar-EG')}
-function toast(t){
- let x=document.getElementById('toast');
- x.textContent=t;x.classList.add('show');
- setTimeout(()=>x.classList.remove('show'),2500);
-}
-function daysLeft(d){
- return Math.ceil((new Date(d+'T23:59:59')-new Date())/86400000);
-}
-function go(id,btn){
- document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
- document.getElementById(id).classList.add('active');
- document.querySelectorAll('.nav').forEach(x=>x.classList.remove('active'));
- if(btn)btn.classList.add('active');
- else document.querySelectorAll('.nav').forEach(x=>{
-  if(x.getAttribute('onclick')?.includes("'"+id+"'"))x.classList.add('active');
- });
- render();
- window.scrollTo(0,0);
-}
-
-function render(){
- document.getElementById('docCount').textContent=docs.length;
- document.getElementById('alertCount').textContent=docs.filter(d=>daysLeft(d.expiry)<=30).length;
- document.getElementById('doneCount').textContent=requests.filter(r=>r.status==='مكتمل').length;
- document.getElementById('requestCount').textContent=requests.length;
- document.getElementById('adminRequests').textContent=requests.length;
-
- document.getElementById('homeAlerts').innerHTML=docs.filter(d=>daysLeft(d.expiry)<=30).map(d=>
- `<div class="alert">${d.name} - ${daysLeft(d.expiry)<=0?'منتهية': 'متبقي '+daysLeft(d.expiry)+' يوم'}</div>`
- ).join('')||'<p class="muted">لا توجد تنبيهات حالياً.</p>';
-
- document.getElementById('quickServices').innerHTML=services.slice(0,4).map(s=>
- `<div style="padding:8px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center;font-size:12px">
- ${s.name}<button class="btn secondary" onclick="startRequest(${s.id})">طلب</button></div>`
- ).join('');
-
- document.getElementById('serviceList').innerHTML=services.map(s=>
- `<article class="service">
- <div style="font-size:30px;color:#3159a5">${s.icon}</div>
- <h3>${s.name}</h3><p>خدمة رقمية تجريبية لمتابعة المعاملة.</p>
- <div class="price">${money(s.price)}</div>
- <p>المدة التقديرية: ${s.days} أيام</p>
- <button class="btn primary" onclick="startRequest(${s.id})">ابدأ الطلب</button>
- </article>`).join('');
-
- document.getElementById('documentList').innerHTML=docs.map(d=>
- `<article class="document">
- <div style="font-size:30px;color:#3159a5">▣</div>
- <h3>${d.name}</h3>
- <p>رقم الوثيقة: ${d.number}</p>
- <p>تاريخ الانتهاء: ${dateFormat(d.expiry)}</p>
- <span class="status ${daysLeft(d.expiry)>30?'done':''}">${daysLeft(d.expiry)<=30?'تحتاج متابعة':'سارية'}</span>
- <div style="margin-top:15px"><button class="btn primary" onclick="renewDocument('${d.name}')">تجديد الوثيقة</button></div>
- </article>`).join('');
-
- let table=makeTable(requests);
- document.getElementById('homeTable').innerHTML=table;
- document.getElementById('requestsTable').innerHTML=table;
-
- document.getElementById('notificationList').innerHTML=notices.map(n=>
- `<div class="alert">${n.title}<br>${n.body}</div>`).join('')||'لا توجد تنبيهات.';
-
- document.getElementById('employeeTable').innerHTML=
- `<div class="table-wrap"><table><thead><tr><th>رقم الطلب</th><th>الخدمة</th><th>الحالة</th><th>تحديث الحالة</th></tr></thead><tbody>`+
- requests.map(r=>`<tr><td>${r.id}</td><td>${r.name}</td><td>${r.status}</td><td>
- <select onchange="updateStatus('${r.id}',this.value)">
- <option ${r.status==='قيد المراجعة'?'selected':''}>قيد المراجعة</option>
- <option ${r.status==='جارٍ التنفيذ'?'selected':''}>جارٍ التنفيذ</option>
- <option ${r.status==='مكتمل'?'selected':''}>مكتمل</option>
- <option ${r.status==='مرفوض'?'selected':''}>مرفوض</option>
- </select></td></tr>`).join('')+'</tbody></table></div>';
-}
-
-function makeTable(list){
- if(!list.length)return 'لا توجد طلبات.';
- return `<div class="table-wrap"><table><thead><tr><th>رقم الطلب</th><th>الخدمة</th><th>التاريخ</th><th>الحالة</th><th>الإنجاز</th><th>الدفع</th></tr></thead><tbody>`+
- list.map(r=>`<tr>
- <td>${r.id}</td><td>${r.name}</td><td>${dateFormat(r.date)}</td>
- <td><span class="status ${r.status==='مكتمل'?'done':'review'}">${r.status}</span></td>
- <td><div class="progress"><span style="width:${r.progress}%"></span></div>${r.progress}%</td>
- <td>${r.payment}</td>
- </tr>`).join('')+'</tbody></table></div>';
-}
-
-function startRequest(id){
- selectedService=services.find(s=>s.id===id);
- formData={};
- openStep(1);
-}
-
-function openStep(step){
- let s=selectedService;
- let html=`<div class="modal-head"><h2>طلب ${s.name}</h2><button class="close" onclick="closeModal()">×</button></div>
- <p class="muted">الخطوة ${step} من 3</p><div class="progress"><span style="width:${step*33.33}%"></span></div>`;
-
- if(step===1){
- html+=`<h3>البيانات الشخصية</h3>
- <div class="form-grid">
- <div class="field"><label>الاسم بالكامل</label><input id="name" value="عبدالله سعيد عبدالله"></div>
- <div class="field"><label>الرقم القومي التجريبي</label><input id="nid" value="29801011234567" maxlength="14"></div>
- <div class="field"><label>رقم الهاتف</label><input id="phone" value="01000000000"></div>
- <div class="field"><label>البريد الإلكتروني</label><input id="email" value="demo@example.com"></div>
- <div class="field"><label>العنوان</label><input id="address" value="الإسكندرية"></div>
- </div>
- <button class="btn primary" onclick="nextStep(1)">التالي</button>`;
- }
- if(step===2){
- html+=`<h3>تفاصيل الطلب</h3>
- <div class="alert">الخدمة: ${s.name}<br>الرسوم الافتراضية: ${money(s.price)}</div>
- <div class="field"><label>نوع الطلب</label><select id="type"><option>تجديد</option><option>إصدار جديد</option><option>بدل فاقد</option></select></div>
- <div class="field"><label>مكتب الخدمة</label><select id="office"><option>مركز الخدمات - الإسكندرية</option><option>مركز الخدمات - القاهرة</option></select></div>
- <div class="field"><label>موعد الحضور</label><input type="date" id="appointment"></div>
- <div class="field"><label>ملاحظات</label><textarea id="notes"></textarea></div>
- <button class="btn outline" onclick="openStep(1)">رجوع</button>
- <button class="btn primary" onclick="nextStep(2)">التالي للدفع</button>`;
- }
- if(step===3){
- html+=`<h3>اختر طريقة الدفع</h3>
- <div class="alert">رسوم الخدمة: ${money(s.price)}. الدفع هنا محاكاة فقط ولن يتم خصم أي أموال.</div>
- <label class="payment-option"><input type="radio" name="payment" value="نقدي" checked onchange="cardFields()"> <span><b>الدفع النقدي</b><small>الدفع عند الحضور لمكتب الخدمة</small></span></label>
- <label class="payment-option"><input type="radio" name="payment" value="فيزا تجريبية" onchange="cardFields()"> <span><b>بطاقة فيزا تجريبية</b><small>محاكاة عملية الدفع</small></span></label>
- <div id="cardFields" style="display:none">
- <div class="field"><label>اسم حامل البطاقة</label><input id="cardName" placeholder="اسم تجريبي"></div>
- <div class="field"><label>رقم بطاقة تجريبي</label><input id="cardNumber" placeholder="0000 0000 0000 0000"></div>
- <div class="form-grid"><div class="field"><label>الانتهاء</label><input id="expiry" placeholder="MM/YY"></div><div class="field"><label>CVV تجريبي</label><input id="cvv" placeholder="123"></div></div>
- </div>
- <button class="btn outline" onclick="openStep(2)">رجوع</button>
- <button class="btn primary" onclick="finishRequest()">تأكيد الطلب</button>`;
- }
- document.getElementById('modalContent').innerHTML=html;
- document.getElementById('modalBg').classList.add('show');
-}
-
-function nextStep(step){
- if(step===1){
- let name=document.getElementById('name').value.trim();
- let nid=document.getElementById('nid').value.trim();
- let phone=document.getElementById('phone').value.trim();
- if(!name||nid.length!==14||phone.length!==11){toast('راجع الاسم والرقم القومي والهاتف');return}
- formData={name,nid,phone,email:document.getElementById('email').value,address:document.getElementById('address').value};
- openStep(2);
- }else{
- formData.type=document.getElementById('type').value;
- formData.office=document.getElementById('office').value;
- formData.appointment=document.getElementById('appointment').value;
- formData.notes=document.getElementById('notes').value;
- openStep(3);
- }
-}
-
-function cardFields(){
- document.getElementById('cardFields').style.display=
- document.querySelector('input[name="payment"]:checked').value==='فيزا تجريبية'?'block':'none';
-}
-
-function finishRequest(){
- let payment=document.querySelector('input[name="payment"]:checked').value;
- if(payment==='فيزا تجريبية'){
- let num=document.getElementById('cardNumber').value.replace(/\s/g,'');
- if(!document.getElementById('cardName').value||num.length<12||
- !document.getElementById('expiry').value||!document.getElementById('cvv').value){
- toast('أدخل بيانات تجريبية مكتملة');return;
- }
- }
- let id='REQ-'+Math.floor(100000+Math.random()*900000);
- requests.unshift({
- id,name:selectedService.name,date:new Date().toISOString().slice(0,10),
- status:'قيد المراجعة',progress:25,payment,price:selectedService.price,details:formData
- });
- notices.unshift({id:Date.now(),title:'تم استلام طلبك',body:'رقم الطلب '+id+' - '+selectedService.name});
- save();closeModal();render();go('requests');toast('تم إنشاء الطلب بنجاح: '+id);
-}
-
-function updateStatus(id,status){
- let r=requests.find(x=>x.id===id);
- if(!r)return;
- r.status=status;
- r.progress=status==='مكتمل'?100:status==='جارٍ التنفيذ'?75:status==='مرفوض'?0:50;
- notices.unshift({id:Date.now(),title:'تحديث الطلب',body:id+' - '+status});
- save();render();toast('تم تحديث حالة الطلب');
-}
-
-function renewDocument(name){
- let s=services.find(x=>x.name.includes(name.split(' ')[0]));
- if(!s)s=services[0];
- startRequest(s.id);
-}
-
-function addDocument(){
- let name=prompt('اسم الوثيقة التجريبية');
- if(!name)return;
- let number=prompt('رقم الوثيقة الوهمي');
- if(!number)return;
- let expiry=prompt('تاريخ الانتهاء بصيغة YYYY-MM-DD');
- if(!expiry||!Number.isFinite(new Date(expiry).getTime()))return;
- docs.push({id:Date.now(),name,number,expiry});
- save();render();toast('تمت إضافة الوثيقة');
-}
-
-function exportData(){
- let data={docs,requests,notices};
- let a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
- a.download='proactive-demo.json';a.click();
- URL.revokeObjectURL(a.href);
-}
-
-function resetData(){
- if(!confirm('هل تريد إعادة البيانات الأصلية؟'))return;
- docs=defaultDocs;requests=defaultRequests;notices=[];
- save();render();toast('تمت إعادة البيانات');
-}
-
-function openModal(){document.getElementById('modalBg').classList.add('show')}
-function closeModal(){document.getElementById('modalBg').classList.remove('show')}
-
-function showLogin(){document.getElementById('loginScreen').classList.add('show')}
-function hideLogin(){document.getElementById('loginScreen').classList.remove('show')}
-function login(){
- if(!document.getElementById('loginEmail').value||!document.getElementById('loginPassword').value){
- toast('أدخل البريد وكلمة المرور');return;
- }
- hideLogin();toast('تم الدخول التجريبي بنجاح');
-}
-
-document.getElementById('modalBg').addEventListener('click',e=>{
- if(e.target.id==='modalBg')closeModal();
-});
-
-render();
-</script>
+<!-- admin.html -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الإدارة المركزية</title>
+<link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body data-page="admin">
+<div id="site-nav"></div>
+<main id="app"></main>
+<div id="site-footer"></div>
+<script src="assets/js/app.js"></script>
 </body>
 </html>
